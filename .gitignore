@@ -8,3 +8,6 @@ llama_server_logs/
 models/
 tools/
 submission/
+runs/
+data/canary_27b_local.json
+eval/_grade_*.json
