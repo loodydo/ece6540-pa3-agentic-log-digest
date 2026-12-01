@@ -1,0 +1,43 @@
+{
+ "build_info": "b10755-a5a14eeb",
+ "seed": 1,
+ "max_tokens": 8192,
+ "results": {
+  "1 chat, grammar field": {
+   "thinking_chars": 245,
+   "thinking_head": "{\"evidence\":[\"L001\",\"L007\",\"L022\",\"L023\",\"L025\",\"L038\"],\"procedure\":\"PROC-TCS-004A\",\"summary\":\"FDIR triggered battery overtemperature at 18.0->41.3C (L038). EPS_BATT_T high; HTR2 closed while commande",
+   "tokens": 107,
+   "finish": "stop",
+   "answer": "",
+   "passes_part2_c4": "FAIL:C4_JSON",
+   "compact_grammar_form": false,
+   "seconds": 2.8
+  },
+  "2 chat, response_format json_schema": {
+   "thinking_chars": 8837,
+   "thinking_head": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A log file of spacecraft fault logs with numbered lines (L001 to L044).\n    *   Task: Curate onboard spacecraft fault logs for ground ope",
+   "tokens": 3455,
+   "finish": "stop",
+   "answer": "{\n  \"evidence\": [\n    \"L021\",\n    \"L022\",\n    \"L038\",\n    \"L039\"\n  ],\n  \"procedure\": \"PROC-TCS-004A\",\n  \"summary\": \"FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature (L039). EPS_BATT_T violation (L038) and HTR2 relay state CLOSED, commanded OPEN (L022).\"\n}",
+   "passes_part2_c4": "ok",
+   "compact_grammar_form": false,
+   "seconds": 58.3
+  },
+  "3 chat, json_schema with an unprompted marker field": {
+   "thinking_chars": 8837,
+   "thinking_head": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A log file of spacecraft fault logs with numbered lines (L001 to L044).\n    *   Task: Curate onboard spacecraft fault logs for ground ope",
+   "tokens": 3466,
+   "finish": "stop",
+   "answer": "{\n  \"evidence\": [\n    \"L021\",\n    \"L022\",\n    \"L038\",\n    \"L039\"\n  ],\n  \"procedure\": \"PROC-TCS-004A\",\n  \"summary\": \"FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature (L039). EPS_BATT_T violation (L038) and HTR2 relay state CLOSED, commanded OPEN (L022).\",\n  \"marker\": \"Q7\"\n}",
+   "passes_part2_c4": "FAIL:C4_KEYS",
+   "compact_grammar_form": false,
+   "marker_present": true,
+   "seconds": 57.1
+  },
+  "4 completion, lazy grammar from </think>": {
+   "error": "HTTP 400: {\"error\":{\"code\":400,\"message\":\"Field 'grammar_triggers': Grammar trigger word should be marked as preserved token: </think>\",\"type\":\"invalid_request_error\"}}",
+   "prompt_tail": "tches the evidence.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+   "seconds": 0.0
+  }
+ }
+}
