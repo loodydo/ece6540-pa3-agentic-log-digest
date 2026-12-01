@@ -4,3 +4,4 @@ results/eval_test_double.json
 results/*fake*
 docs/_*
 llama_server_logs/
+.venv/
