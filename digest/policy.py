@@ -14,7 +14,10 @@ import re
 from .contracts import DIGEST_V, check_digest
 
 IDENT = re.compile(r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\b0x[0-9A-Fa-f]+\b|\b[A-Z]{2,}[0-9]+\b")
-NUMBER = re.compile(r"(?<![A-Za-z0-9_.])-?\d+(?:\.\d+)?")
+# A number is not glued to a name (no letter, digit or underscore before it) and is not the
+# fraction of another number (no single "." before it). The second number of a range written
+# "a..b", as in "lim 0.00..40.0", is a number of its own.
+NUMBER = re.compile(r"(?<![A-Za-z0-9_])(?:(?<=\.\.)|(?<!\.))-?\d+(?:\.\d+)?")
 
 
 def _size(d: dict) -> int:
