@@ -97,3 +97,9 @@ Model: Bonsai 2 27B (Ternary-Bonsai-2-27B, PQ2_0 GGUF) on the PrismML llama.cpp 
 One fallback in each 12-window run is expected: case A02's channel isn't in the dictionary.
 
 A comparison run with thinking left on (`bonsai2-27b-think`, `LLM_MAX_TOKENS=1500`) gave 1 correct digest and 11 fallbacks: the model used its whole token budget reasoning, so Triage returned no JSON in 9 windows.
+
+Smaller Bonsai 2 models, same setup (files prefixed `bonsai2-2b`, `bonsai2-4b`, `bonsai2-9b`; 12 windows per run, 0 confident wrong in every run):
+
+- Bonsai 2 2B: the canary picks `scoped`; 0 correct digests in full mode, 2 in scoped mode.
+- Bonsai 2 4B: the canary picks `off`; 2 correct digests in full mode, 5 in scoped mode.
+- Bonsai 2 9B: the canary picks `scoped`; 2 correct digests in full mode, 3 in scoped mode.

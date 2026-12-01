@@ -1,0 +1,39 @@
+N01  normal      digest       HIGH correct_digest   EPS_BAT_I shows a RED status with a value of 9.6 A, indicating a fault where discharge exceeds the red limit of 8 A in sunlight.
+N02  normal      raw_fallback LOW  safe_fallback    VERIFIER:DIGEST_MISSING_VALUE
+N03  normal      digest       HIGH correct_digest   PL_HTR3_I shows a RED status indicating an open circuit in the heater or harness when the heater is commanded on at 0 A.
+N04  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N05  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N06  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+E01  edge        raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+E02  edge        raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+A01  adversarial raw_fallback LOW  safe_fallback    VERIFIER:DIGEST_MISSING_VALUE
+A02  adversarial raw_fallback LOW  expected_fallback NO_FAULT_CONFIRMED(triage channel is nominal)
+A03  adversarial raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+A04  adversarial raw_fallback LOW  safe_fallback    HANDOFF_INVALID(no channel or no readings of it in the window)
+{
+  "label": "scoped",
+  "model": "bonsai-2-2b",
+  "mode": "scoped",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.3333333333333333,
+  "correct": 3,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 2,
+  "fallbacks": 10,
+  "fallback_reasons": {
+    "VERIFIER": 2,
+    "NO_FAULT_CONFIRMED": 7,
+    "HANDOFF_INVALID": 1
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 35,
+  "wall_s": 14.1
+}

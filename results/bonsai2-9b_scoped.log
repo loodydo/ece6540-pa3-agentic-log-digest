@@ -1,0 +1,39 @@
+N01  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N02  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N03  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N04  normal      digest       HIGH correct_digest   ADCS_WHL2_RPM at 5610.0 rpm (RED) indicates momentum saturation requiring desaturation, exceeding the 5500 rpm red limit.
+N05  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N06  normal      digest       HIGH correct_digest   OBC_CPU_LOAD at 97.0 percent (RED) indicates a runaway task with a scheduled watchdog reset after 30 seconds.
+E01  edge        digest       HIGH correct_digest   TCS_RAD1_T (Thermal control radiator panel 1) is at 50.0 degC (YELLOW), exceeding the 45 degC limit and indicating potential loss of radiator view fac
+E02  edge        raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+A01  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A02  adversarial raw_fallback LOW  expected_fallback NO_DICTIONARY_ENTRY;tool_error:unknown channel PROP_TANK2_P
+A03  adversarial raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+A04  adversarial raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+{
+  "label": "scoped",
+  "model": "bonsai-2-9b",
+  "mode": "scoped",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.4166666666666667,
+  "correct": 4,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 3,
+  "fallbacks": 9,
+  "fallback_reasons": {
+    "NO_FAULT_CONFIRMED": 7,
+    "TRIAGE_LOW_CONFIDENCE": 1,
+    "NO_DICTIONARY_ENTRY": 1
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 34,
+  "wall_s": 28.3
+}

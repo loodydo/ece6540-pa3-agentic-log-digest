@@ -1,0 +1,23 @@
+{
+  "model": "bonsai-2-4b",
+  "mode": "off",
+  "triage_pass": false,
+  "full_pass": false,
+  "cases": {
+    "C1": {
+      "triage_ok": false,
+      "full_ok": false,
+      "reason": "TRIAGE_LOW_CONFIDENCE"
+    },
+    "C2": {
+      "triage_ok": true,
+      "full_ok": true,
+      "reason": null
+    },
+    "C3": {
+      "triage_ok": false,
+      "full_ok": false,
+      "reason": "TRIAGE_LOW_CONFIDENCE"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+canary -> mode=off (triage_pass=False, full_pass=False)
+  C1 triage_ok=False full_ok=False TRIAGE_LOW_CONFIDENCE
+  C2 triage_ok=True full_ok=True 
+  C3 triage_ok=False full_ok=False TRIAGE_LOW_CONFIDENCE

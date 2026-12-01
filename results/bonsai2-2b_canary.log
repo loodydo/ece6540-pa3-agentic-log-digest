@@ -1,0 +1,4 @@
+canary -> mode=scoped (triage_pass=True, full_pass=False)
+  C1 triage_ok=True full_ok=False VERIFIER:VALUE_MISMATCH(model=28.0,expected=21.0);STATUS_MISMATCH(model=NOMINAL,expected=RED);DIGEST_MISSING_VALUE
+  C2 triage_ok=False full_ok=False NO_FAULT_CONFIRMED(triage channel is nominal)
+  C3 triage_ok=True full_ok=False VERIFIER:VALUE_MISMATCH(model=158.0,expected=70.0);STATUS_MISMATCH(model=YELLOW,expected=RED);DIGEST_MISSING_CHANNEL;DIGEST_MISSING_VALUE

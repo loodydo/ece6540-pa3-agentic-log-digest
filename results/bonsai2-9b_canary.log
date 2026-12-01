@@ -1,0 +1,4 @@
+canary -> mode=scoped (triage_pass=True, full_pass=False)
+  C1 triage_ok=True full_ok=True 
+  C2 triage_ok=True full_ok=True 
+  C3 triage_ok=True full_ok=False VERIFIER:VALUE_MISMATCH(model=75.56,expected=70.0);DIGEST_MISSING_VALUE

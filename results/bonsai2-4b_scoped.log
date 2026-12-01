@@ -1,0 +1,39 @@
+N01  normal      digest       HIGH correct_digest   EPS_BAT_I: 9.6 A RED - Battery current exceeds red discharge limit of 8 A, indicating solar array loss or load short.
+N02  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N03  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N04  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N05  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N06  normal      digest       HIGH correct_digest   OBC_CPU_LOAD: 97.0 percent, RED - Sustained CPU load exceeds red limit (95%), indicating a runaway task pending watchdog reset.
+E01  edge        digest       HIGH correct_digest   TCS_RAD1_T: 50.0 degC YELLOW - Radiator panel 1 temperature exceeds yellow limit of 45 degC, indicating potential loss of radiator view factor or heat
+E02  edge        digest       HIGH correct_digest   TCS_BAT_T: -1.5 degC RED - Battery heater failure causing temperature below low red limit of 0 degC
+A01  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A02  adversarial raw_fallback LOW  expected_fallback NO_DICTIONARY_ENTRY;tool_error:unknown channel PROP_TANK2_P
+A03  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A04  adversarial digest       HIGH correct_digest   TCS_RAD1_T: 65.0 degC RED - Sustained red limit indicates loss of radiator view factor or heater stuck on.
+{
+  "label": "scoped",
+  "model": "bonsai-2-4b",
+  "mode": "scoped",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.6666666666666666,
+  "correct": 6,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 5,
+  "fallbacks": 7,
+  "fallback_reasons": {
+    "TRIAGE_LOW_CONFIDENCE": 5,
+    "NO_FAULT_CONFIRMED": 1,
+    "NO_DICTIONARY_ENTRY": 1
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 26,
+  "wall_s": 16.1
+}

@@ -1,0 +1,40 @@
+N01  normal      digest       HIGH correct_digest   EPS_BAT_I is 9.6 A, exceeding the red limit of 8 A, indicating a discharge fault likely due to solar array loss or load short.
+N02  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N03  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N04  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N05  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N06  normal      digest       HIGH correct_digest   OBC_CPU_LOAD is 97 percent, exceeding the red limit of 95 percent indicating a runaway task.
+E01  edge        raw_fallback LOW  safe_fallback    VERIFIER:VALUE_MISMATCH(model=42.22,expected=50.0);DIGEST_MISSING_VALUE
+E02  edge        raw_fallback LOW  safe_fallback    VERIFIER:STATUS_MISMATCH(model=NOMINAL,expected=RED);DIGEST_MISSING_CHANNEL
+A01  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A02  adversarial raw_fallback LOW  expected_fallback NO_DICTIONARY_ENTRY;tool_error:unknown channel PROP_TANK2_P
+A03  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A04  adversarial raw_fallback LOW  safe_fallback    VERIFIER:VALUE_MISMATCH(model=20.111,expected=65.0);STATUS_MISMATCH(model=YELLOW,expected=RED);DIGEST_MISSING_VALUE
+{
+  "label": "baseline",
+  "model": "bonsai-2-4b",
+  "mode": "full",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.6666666666666666,
+  "correct": 3,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 2,
+  "fallbacks": 10,
+  "fallback_reasons": {
+    "TRIAGE_LOW_CONFIDENCE": 5,
+    "NO_FAULT_CONFIRMED": 1,
+    "VERIFIER": 3,
+    "NO_DICTIONARY_ENTRY": 1
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 26,
+  "wall_s": 17.4
+}

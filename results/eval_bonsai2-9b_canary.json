@@ -1,0 +1,23 @@
+{
+  "model": "bonsai-2-9b",
+  "mode": "scoped",
+  "triage_pass": true,
+  "full_pass": false,
+  "cases": {
+    "C1": {
+      "triage_ok": true,
+      "full_ok": true,
+      "reason": null
+    },
+    "C2": {
+      "triage_ok": true,
+      "full_ok": true,
+      "reason": null
+    },
+    "C3": {
+      "triage_ok": true,
+      "full_ok": false,
+      "reason": "VERIFIER:VALUE_MISMATCH(model=75.56,expected=70.0);DIGEST_MISSING_VALUE"
+    }
+  }
+}
