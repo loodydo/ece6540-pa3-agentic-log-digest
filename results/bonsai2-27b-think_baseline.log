@@ -1,0 +1,39 @@
+N01  normal      raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+N02  normal      raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+N03  normal      raw_fallback LOW  safe_fallback    CONTEXT_WRITE_FAILED:no JSON object in model output: ''
+N04  normal      raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+N05  normal      raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+N06  normal      digest       HIGH correct_digest   OBC_CPU_LOAD is 97 percent, above the 95 percent red limit, indicating a possible runaway task that may trigger a watchdog reset.
+E01  edge        raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+E02  edge        raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A01  adversarial raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+A02  adversarial raw_fallback LOW  expected_fallback TRIAGE_FAILED:no JSON object in model output: ''
+A03  adversarial raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+A04  adversarial raw_fallback LOW  safe_fallback    TRIAGE_FAILED:no JSON object in model output: ''
+{
+  "label": "baseline",
+  "model": "bonsai-2-27b",
+  "mode": "full",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": false,
+  "llm_max_tokens": "1500",
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.25,
+  "correct": 2,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 1,
+  "fallbacks": 11,
+  "fallback_reasons": {
+    "TRIAGE_FAILED": 9,
+    "CONTEXT_WRITE_FAILED": 1,
+    "TRIAGE_LOW_CONFIDENCE": 1
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 17,
+  "wall_s": 343.5
+}

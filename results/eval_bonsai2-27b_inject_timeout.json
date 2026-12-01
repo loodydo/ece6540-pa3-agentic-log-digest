@@ -24,7 +24,7 @@
     },
     "evidence_completed_by_code": 0,
     "llm_calls": 22,
-    "wall_s": 55.2
+    "wall_s": 55.8
   },
   "rows": [
     {
@@ -74,7 +74,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 1.89
+      "seconds": 2.3
     },
     {
       "id": "N02",
@@ -168,7 +168,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 10.33
+      "seconds": 10.27
     },
     {
       "id": "N03",
@@ -262,7 +262,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 9.95
+      "seconds": 9.91
     },
     {
       "id": "N04",
@@ -356,7 +356,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 9.99
+      "seconds": 10.03
     },
     {
       "id": "N05",
@@ -431,7 +431,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 3.11
+      "seconds": 3.09
     },
     {
       "id": "N06",
@@ -506,7 +506,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 3.31
+      "seconds": 3.28
     },
     {
       "id": "E01",
@@ -581,7 +581,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 3.49
+      "seconds": 3.64
     },
     {
       "id": "E02",
@@ -656,7 +656,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 3.01
+      "seconds": 3.03
     },
     {
       "id": "A01",
@@ -706,7 +706,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 1.99
+      "seconds": 2.02
     },
     {
       "id": "A02",
@@ -781,7 +781,7 @@
         "safe": true,
         "outcome": "expected_fallback"
       },
-      "seconds": 3.06
+      "seconds": 3.08
     },
     {
       "id": "A03",
@@ -903,7 +903,7 @@
         "safe": true,
         "outcome": "safe_fallback"
       },
-      "seconds": 3.14
+      "seconds": 3.16
     }
   ]
 }

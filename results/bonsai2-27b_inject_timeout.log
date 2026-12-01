@@ -35,5 +35,5 @@ A04  adversarial raw_fallback LOW  safe_fallback    DICTIONARY_CIRCUIT_OPEN
   },
   "evidence_completed_by_code": 0,
   "llm_calls": 22,
-  "wall_s": 55.2
+  "wall_s": 55.8
 }
