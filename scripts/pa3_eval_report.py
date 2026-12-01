@@ -69,6 +69,7 @@ def describe(case_file: Path, traces: Path) -> dict:
         "forced": stage.get("budget", {}).get("forced_calls"), "seconds": result.get("latency_s"),
         "model_calls": stage.get("budget", {}).get("model_calls"), "expected": want, "ranks": ranks,
         "errors": {r["stage"]: r["error"] for r in trace if "error" in r},
+        "run": {k: v for k, v in stage.get("run", {}).items() if k in ("seed", "design", "server_command")},
     }
 
 
@@ -118,6 +119,14 @@ def main(argv=None) -> int:
         print(f"seconds per event ({len(sec)} events, start-up self-test included): median {st.median(sec):.1f}, max {max(sec):.1f}")
     forced = [r for r in rows if r["forced"]]
     print(f"events with a forced answer: {len(forced)}/{n}" + (f" ({', '.join(r['id'] for r in forced)})" if forced else ""))
+    runs = sorted({json.dumps(r["run"], sort_keys=True) for r in rows if r["run"]})
+    for text in runs:                       # one line when every case ran on the same design, seed and server
+        run = json.loads(text)
+        d = run.get("design") or {}
+        print(f"run: seed {run.get('seed')}, design {d.get('tag')} (commit {d.get('commit')}, pipeline equals the tag: "
+              f"{d.get('pipeline_equals_tag')}), model server: {run.get('server_command') or 'none (stand-in)'}")
+    if len(runs) > 1:
+        print(f"NOTE: the cases of this run do not share one design, seed and server ({len(runs)} different)")
     return 0
 
 

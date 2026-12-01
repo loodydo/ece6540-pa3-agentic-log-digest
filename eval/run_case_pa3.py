@@ -16,6 +16,8 @@ Hardening stays at its defaults (library pin on, retry on).
 evalkit keeps only the last 4000 characters of stderr, which is less than one agent-mode trace.
 With --trace or --trace-thinking the stage records therefore also go, complete, to
 <DIGEST_TRACE_DIR>/<stem>.jsonl (default traces_pa3/ beside this file), one JSON object per line.
+The first line of a trace says which run it is: the seed, the design tag of the code
+(scripts/design_tag.py) and the model server's command line.
 DIGEST_TOOL_STATES names another states file (used to test this wrapper).
 """
 import json
@@ -63,7 +65,9 @@ if __name__ == "__main__":
     extra = ["--agents", "--seed", os.environ.get("DIGEST_SEED", "1"), "--tools-spawn", tool_flags(stem)]
     if "--trace" in argv or "--trace-thinking" in argv:
         sys.stderr = Tee(sys.stderr, Path(os.environ.get("DIGEST_TRACE_DIR") or HERE / "traces_pa3") / f"{stem}.jsonl")
-        if os.environ.get("DIGEST_SERVER_COMMAND"):     # which model server this case ran against (scripts/run_agents.py)
-            print(json.dumps({"win": "RUN", "stage": "server", "command": os.environ["DIGEST_SERVER_COMMAND"],
-                              "seed": int(extra[2])}, separators=(",", ":")), file=sys.stderr)
+        from scripts.design_tag import design_record       # the first line of every trace: which design, seed
+        print(json.dumps({"win": "RUN", "stage": "run", "seed": int(extra[2]), "design": design_record(),
+                          # and which model server (scripts/run_agents.py sets it; None for the stand-in)
+                          "server_command": os.environ.get("DIGEST_SERVER_COMMAND")}, separators=(",", ":")),
+              file=sys.stderr)
     sys.exit(main(extra + argv))

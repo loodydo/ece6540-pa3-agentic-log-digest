@@ -38,6 +38,7 @@ from digest.observe import Observer  # noqa: E402
 from digest.pipeline import Config, Pipeline  # noqa: E402
 from digest.represent import BM25, analyze  # noqa: E402
 from proclib.spawn import spawn  # noqa: E402
+from scripts.design_tag import design_record  # noqa: E402
 from sim.run_suite import score  # noqa: E402
 from sim.scenarios import make_window  # noqa: E402
 
@@ -111,6 +112,8 @@ def main(argv=None) -> int:
     out_dir = a.out or ROOT / "results" / "agents" / a.label / f"{a.fault}__{a.mode}"
     out_dir.mkdir(parents=True, exist_ok=True)
     stand_in = not a.server
+    design = design_record()                # the frozen design this code is, written into every record
+    print(f"design {design}", flush=True)
     rows = []
     try:
         with (out_dir / "runs.jsonl").open("w", encoding="utf-8") as out:
@@ -146,7 +149,7 @@ def main(argv=None) -> int:
                         cited, cited_lines = None, None
                     fault_id = window["trigger"]["fault_id"]
                     row = {"label": a.label, "stand_in": stand_in, "server_command": os.environ.get("DIGEST_SERVER_COMMAND"),
-                           "fault": a.fault, "mode": a.mode, "seed": seed,
+                           "design": design, "fault": a.fault, "mode": a.mode, "seed": seed,
                            "window": i, "win": window["window_id"], "template": truth["template"],
                            "truth_procedure": truth["procedure"], "outcome": d["conf"], "why": d.get("why", []),
                            "proc": d.get("proc"), "summary": d.get("summary"), "cited_ids": cited,
@@ -181,8 +184,11 @@ def main(argv=None) -> int:
         if tools:
             tools.stop()
     b = next((r["budget"] for r in rows if r.get("budget")), {})
+    same = {True: ", pipeline code equal to the tag", False: ", PIPELINE CODE DIFFERS FROM THE TAG", None: ""}
     head = (f"{'STAND-IN (rule-based, not a model). ' if stand_in else ''}Agent mode, label {a.label}, "
-            f"fault {a.fault} ({a.mode}), windows {len(a.windows)}, seeds {a.seeds}. Token budget per event: pool "
+            f"fault {a.fault} ({a.mode}), windows {len(a.windows)}, seeds {a.seeds}. "
+            f"Design {design['tag']} (commit {design['commit']}{same[design['pipeline_equals_tag']]}). "
+            f"Token budget per event: pool "
             f"{b.get('pool')}, answer reserve {b.get('answer_reserve')} per call, procedure reserve "
             f"{b.get('procedure_reserve')} ({b.get('deadline_s')} s at {b.get('gen_tokens_per_s')} tokens/s less "
             f"{b.get('prompt_reserve_tokens')}).")
