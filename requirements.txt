@@ -1,0 +1,4 @@
+numpy>=1.26
+tokenizers>=0.15
+gguf>=0.10
+pytest>=7

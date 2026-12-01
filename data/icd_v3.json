@@ -1,0 +1,20 @@
+{
+  "version": "icd_v3",
+  "note": "Channel dictionary. unit = engineering unit after onboard decommutation; phys = physically plausible sensor range (data-quality bound); op = operational limits used to flag violations; delta = change worth reporting.",
+  "channels": {
+    "EPS_BATT_V":   {"subsys": "EPS",  "unit": "V",   "phys": [0, 40],       "op": [25.0, 33.6],   "delta": 1.0},
+    "EPS_BATT_I":   {"subsys": "EPS",  "unit": "A",   "phys": [-20, 20],     "op": [-8.0, 8.0],    "delta": 2.0},
+    "EPS_BATT_T":   {"subsys": "EPS",  "unit": "C",   "phys": [-40, 85],     "op": [0.0, 40.0],    "delta": 5.0},
+    "EPS_CELL4_V":  {"subsys": "EPS",  "unit": "V",   "phys": [0, 5],        "op": [3.30, 4.20],   "delta": 0.2},
+    "EPS_SA1_I":    {"subsys": "EPS",  "unit": "A",   "phys": [0, 10],       "op": null,           "delta": 1.0},
+    "EPS_SA2_I":    {"subsys": "EPS",  "unit": "A",   "phys": [0, 10],       "op": null,           "delta": 1.0},
+    "EPS_SA3_I":    {"subsys": "EPS",  "unit": "A",   "phys": [0, 10],       "op": null,           "delta": 1.0},
+    "EPS_PL_I":     {"subsys": "EPS",  "unit": "A",   "phys": [0, 15],       "op": [0.0, 4.0],     "delta": 1.0},
+    "TCS_RAD1_T":   {"subsys": "TCS",  "unit": "C",   "phys": [-100, 120],   "op": [-40.0, 50.0],  "delta": 8.0},
+    "ADCS_ATT_ERR": {"subsys": "ADCS", "unit": "deg", "phys": [0, 180],      "op": [0.0, 0.5],     "delta": 0.2},
+    "ADCS_RW3_SPD": {"subsys": "ADCS", "unit": "rpm", "phys": [-8000, 8000], "op": [-6000, 6000],  "delta": 500},
+    "ADCS_RW3_I":   {"subsys": "ADCS", "unit": "A",   "phys": [0, 5],        "op": [0.0, 1.2],     "delta": 0.3},
+    "COM_PA_T":     {"subsys": "COM",  "unit": "C",   "phys": [-40, 125],    "op": [-20.0, 65.0],  "delta": 8.0},
+    "CDH_CPU_LOAD": {"subsys": "CDH",  "unit": "%",   "phys": [0, 100],      "op": [0.0, 85.0],    "delta": 20}
+  }
+}
