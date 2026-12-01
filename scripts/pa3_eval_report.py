@@ -47,6 +47,11 @@ def describe(case_file: Path, traces: Path) -> dict:
     ev, pr = stage.get("evidence", {}), stage.get("procedure", {})
     tools = [c for s in ("represent", "procedure") for c in stage.get(s, {}).get("tool_calls", [])]
     tokens = [x for x in (ev.get("tokens"), pr.get("tokens")) if isinstance(x, int)]
+    expect = case.get("expect") if isinstance(case.get("expect"), dict) else {}
+    want = expect.get("procedure", expect.get("proc"))
+    searches = [c for c in pr.get("tool_calls", []) if c["name"] == "search_procedures"]
+    ranks = None if not isinstance(want, str) else [
+        str(c["returned"].index(want) + 1) if c.get("returned") and want in c["returned"] else "-" for c in searches]
     return {
         "id": case["id"], "tags": case.get("tags", []), "shape": shape, "meaning": meaning,
         "failed": [f"{c['type']}: {c['msg']}" for c in checks if not c["ok"]] + ([result["error"]] if result.get("error") else []),
@@ -62,6 +67,7 @@ def describe(case_file: Path, traces: Path) -> dict:
         "tokens_event": stage["budget"]["generated"] if stage.get("budget", {}).get("model_calls") else (
             sum(tokens) if tokens else None),
         "forced": stage.get("budget", {}).get("forced_calls"), "seconds": result.get("latency_s"),
+        "model_calls": stage.get("budget", {}).get("model_calls"), "expected": want, "ranks": ranks,
         "errors": {r["stage"]: r["error"] for r in trace if "error" in r},
     }
 
@@ -90,7 +96,11 @@ def main(argv=None) -> int:
               + f"; evidence {r['evidence']['tokens']} tok {r['evidence']['s']} s"
               + f"; procedure {r['procedure']['tokens']} tok {r['procedure']['s']} s"
               + f"; tools: {' ; '.join(r['tools']) if r['tools'] else '-'}"
-              + (f"; forced answers {r['forced']}" if r["forced"] is not None else "")
+              + (f"; model calls {r['model_calls']}, generated {r['tokens_event']} tok, forced answers {r['forced']}"
+                 if r["forced"] is not None else "")
+              + (f"; rank of the expected procedure ({r['expected']}) in the Procedure agent's searches: "
+                 f"{' '.join(r['ranks']) if r['ranks'] else 'no search'}" if r["ranks"] is not None else
+                 "; the case names no expected procedure")
               + f"; total {r['seconds']} s"
               + (f"; stage errors {r['errors']}" if r["errors"] else ""))
     n = len(rows)

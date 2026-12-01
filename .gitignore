@@ -5,3 +5,6 @@ results/*fake*
 docs/_*
 llama_server_logs/
 .venv/
+models/
+tools/
+submission/
