@@ -59,7 +59,9 @@ def describe(case_file: Path, traces: Path) -> dict:
         "tools": [f"{c['name']}({json.dumps(c['arguments'], separators=(',', ':'))}) -> "
                   f"{','.join(map(str, c['returned'])) if c.get('returned') is not None else ('no answer' if not c['ok'] else '?')}"
                   for c in tools],
-        "tokens_event": sum(tokens) if tokens else None, "seconds": result.get("latency_s"),
+        "tokens_event": stage["budget"]["generated"] if stage.get("budget", {}).get("model_calls") else (
+            sum(tokens) if tokens else None),
+        "forced": stage.get("budget", {}).get("forced_calls"), "seconds": result.get("latency_s"),
         "errors": {r["stage"]: r["error"] for r in trace if "error" in r},
     }
 
@@ -88,6 +90,7 @@ def main(argv=None) -> int:
               + f"; evidence {r['evidence']['tokens']} tok {r['evidence']['s']} s"
               + f"; procedure {r['procedure']['tokens']} tok {r['procedure']['s']} s"
               + f"; tools: {' ; '.join(r['tools']) if r['tools'] else '-'}"
+              + (f"; forced answers {r['forced']}" if r["forced"] is not None else "")
               + f"; total {r['seconds']} s"
               + (f"; stage errors {r['errors']}" if r["errors"] else ""))
     n = len(rows)
@@ -103,6 +106,8 @@ def main(argv=None) -> int:
         print(f"generated tokens per event with a model call ({len(tok)} events): median {int(st.median(tok))}, max {max(tok)}")
     if sec:
         print(f"seconds per event ({len(sec)} events, start-up self-test included): median {st.median(sec):.1f}, max {max(sec):.1f}")
+    forced = [r for r in rows if r["forced"]]
+    print(f"events with a forced answer: {len(forced)}/{n}" + (f" ({', '.join(r['id'] for r in forced)})" if forced else ""))
     return 0
 
 

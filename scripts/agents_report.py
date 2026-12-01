@@ -97,8 +97,18 @@ def main(argv=None) -> int:
                 print(f"    GROUNDING refused it: {grounding_detail(r)}")
             for c in r["tool_calls"]:
                 print("    tool: " + call_text(c))
-            calls = "; ".join(f"{c['agent']} {c['tokens']} tok / {c['seconds']} s" for c in r["model_calls"])
-            print(f"    model calls: {calls or 'none'}; event {r['seconds']['event']} s")
+            for c in r["model_calls"]:
+                if "think_cap" in c:                    # records made with the token budget
+                    print(f"    model call: {c['agent']}, cap {c['think_cap']}, thinking {c['thinking_tokens']}, "
+                          f"{'FORCED' if c['forced'] else 'not forced'}, answer {c['answer_tokens']} tok, finish {c['finish']}, "
+                          f"{c['seconds']} s")
+            if r["model_calls"] and "think_cap" not in r["model_calls"][0]:
+                calls = "; ".join(f"{c['agent']} {c['tokens']} tok / {c['seconds']} s" for c in r["model_calls"])
+                print(f"    model calls: {calls}")
+            b = r.get("budget") or {}
+            print(f"    event {r['seconds']['event']} s"
+                  + (f"; pool {b['pool']}, generated {b['generated']}, left {b['pool_left']}, forced calls {b['forced_calls']}"
+                     if b else ""))
             print(f"    e1 {r['e1']}; e2 {r['e2']}"
                   + (f"; gates {r['gates']}" if r.get("gates") else "")
                   + (f"; stage errors {r['errors']}" if r.get("errors") else ""))

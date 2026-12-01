@@ -279,20 +279,24 @@ def call_record(reply, think_cap: int) -> dict:
 
 
 def call_tool(pipe, name: str, arguments: dict, deadline: Deadline, calls: list) -> str:
-    """One tool call through the client. Records {name, arguments, ok, attempt, ms, returned} in
-    calls; returned lists the procedure ids in the result. A server that cannot be reached, or a
-    result that is not the pinned library, ends the event."""
+    """One tool call through the client. Records {name, arguments, ok, attempt, ms, returned,
+    result} in calls: returned lists the procedure ids in the result, result is the text that was
+    handed on (the server's JSON, or the error text). A server that cannot be reached, or a result
+    that is not the pinned library, ends the event; such a result is not recorded."""
     left = deadline.check()
-    client, n0, t0, ok, returned = pipe.tools, len(pipe.tools.log), time.perf_counter(), False, None
+    client, n0, t0, ok, returned, result = pipe.tools, len(pipe.tools.log), time.perf_counter(), False, None, None
     try:
-        text = client.call_tool(name, arguments, timeout_s=left)
+        result = client.call_tool(name, arguments, timeout_s=left)
         ok = True
         try:
-            found = json.loads(text)
+            found = json.loads(result)
             returned = [r["id"] for r in found["results"]] if "results" in found else [found["id"]]
         except (ValueError, KeyError, TypeError):
             returned = None
-        return text
+        return result
+    except ToolError as e:                          # the caller hands this back to the model as an error result
+        result = str(e)[:200]
+        raise
     except (TransientError, CircuitOpen) as e:
         deadline.check()
         raise Fallback("TOOL_UNAVAILABLE", str(e)[:120]) from None
@@ -301,7 +305,7 @@ def call_tool(pipe, name: str, arguments: dict, deadline: Deadline, calls: list)
     finally:
         tries = [e for e in client.log[n0:] if e["event"] in ("tool_ok", "tool_transient")]
         calls.append({"name": name, "arguments": arguments, "ok": ok, "attempt": len(tries),
-                      "ms": round((time.perf_counter() - t0) * 1e3, 1), "returned": returned})
+                      "ms": round((time.perf_counter() - t0) * 1e3, 1), "returned": returned, "result": result})
 
 
 def attach_agents(pipe, server_url, model, tools) -> None:

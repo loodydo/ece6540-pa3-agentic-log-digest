@@ -120,8 +120,9 @@ def test_stage_records_and_seed(tools):
     assert {"tokens", "finish", "ms", "n_cited", "conf"} <= set(rec["evidence"]) and rec["evidence"]["conf"] == "OK"
     assert {"n_lines", "bytes"} <= set(rec["handoff"])
     assert {"rounds", "tool_calls", "tokens", "finish", "ms"} <= set(rec["procedure"]) and rec["procedure"]["rounds"] == 1
-    assert set(rec["procedure"]["tool_calls"][0]) == {"name", "arguments", "ok", "attempt", "ms", "returned"}
+    assert set(rec["procedure"]["tool_calls"][0]) == {"name", "arguments", "ok", "attempt", "ms", "returned", "result"}
     assert rec["procedure"]["tool_calls"][0]["returned"][0] == "PROC-EPS-012A"
+    assert json.loads(rec["procedure"]["tool_calls"][0]["result"])["results"][0]["id"] == "PROC-EPS-012A"
     assert [c["finish"] for c in rec["procedure"]["model_calls"]] == ["stop", "stop"]
     assert rec["represent"]["tool_calls"][0]["name"] == "search_procedures" and rec["represent"]["bm25_top"] >= 4.5
     assert rec["policy"]["gates"] == {"retrieval": True, "bytes": True, "coverage": True, "grounding": True}
