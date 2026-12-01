@@ -3,8 +3,9 @@
     python scripts/run_agents.py 4b --seeds 1 --windows 0 4 6 8 10 1000 --tools-spawn ""
     python scripts/run_agents.py 27b --fault FI6_tool_timeout --mode before
 
-27b          the owner's own %LLM_HOME%\\scripts\\start-bonsai2.cmd, unchanged, with
-             "-c 32768 --cache-ram 0" appended: context 32768, one slot, no host prompt cache.
+27b          llama-server started directly with the values of the owner's start script, context
+             32768, one slot, no host prompt cache, and without the MTP drafter flags
+             (SERVER_FLAGS_27B below). The command line goes into every run record.
 2b, 4b, 9b   scripts/start-bonsai2-<size>.cmd: context 16384.
 The token budget per event is the pipeline's (Config.event_token_pool, 7000 by default); the suite
 runner's --event-token-pool, --procedure-reserve and --answer-reserve change it for a run.
@@ -41,6 +42,12 @@ LLM = Path(os.environ.get("LLM_HOME") or Path.home() / "llm")
 LOGS = ROOT / "llama_server_logs"          # git-ignored: server logs carry local paths
 MODELS = {"2b": "Ternary-Bonsai-2-2B-PQ2_0.gguf", "4b": "Ternary-Bonsai-2-4B-PQ2_0.gguf",
           "9b": "Ternary-Bonsai-2-9B-PQ2_0.gguf", "27b": "Ternary-Bonsai-2-27B-PQ2_0-MTP-dv64k.gguf"}
+# The 27B server: all layers on the GPU, one slot, context 32768, no host prompt cache, and as
+# sampling defaults the owner's thinking-mode values (the client sends no sampling field).
+# No speculative decoding: the MTP drafter merged into this model file is not used.
+SERVER_FLAGS_27B = ["-ngl", "99", "-fa", "on", "-np", "1", "-c", "32768", "-ub", "1024", "--no-mmap", "--cache-ram", "0",
+                    "--jinja", "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.05",
+                    "--presence-penalty", "0.75"]
 
 
 def healthy(url: str) -> bool:
@@ -99,13 +106,16 @@ def main() -> int:
         return 2
     LOGS.mkdir(exist_ok=True)
     big = size == "27b"
-    if big:     # the owner's own start script, unchanged; the agent-mode context and no prompt cache are appended
-        script, extra = LLM / "scripts" / "start-bonsai2.cmd", ["-c", "32768", "--cache-ram", "0", "--port", str(port)]
+    gguf = str(LLM / "models" / MODELS[size])
+    if big:     # llama-server directly: the owner's start-script values without the MTP drafter flags
+        launch = [str(LLM / "bin" / "bonsai" / "llama-server.exe"), "-m", gguf, "--alias", "bonsai-2-27b",
+                  *SERVER_FLAGS_27B, "--host", "127.0.0.1", "--port", str(port)]
     else:
-        script, extra = ROOT / "scripts" / f"start-bonsai2-{size}.cmd", ["--port", str(port)]
+        launch = ["cmd", "/c", str(ROOT / "scripts" / f"start-bonsai2-{size}.cmd"), "--port", str(port)]
+    shown = " ".join(launch).replace(str(LLM), "%LLM_HOME%").replace(str(ROOT), ".")
     log = open(LOGS / f"agents_{size}_{port}.server.log", "w", encoding="utf-8", errors="replace")
-    print(f"[{time.strftime('%H:%M:%S')}] starting {script.name} {' '.join(extra)}", flush=True)
-    server = subprocess.Popen(["cmd", "/c", str(script), *extra], cwd=LOGS, stdout=log,
+    print(f"[{time.strftime('%H:%M:%S')}] starting {shown}", flush=True)
+    server = subprocess.Popen(launch, cwd=LOGS, stdout=log,
                               stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
@@ -116,9 +126,9 @@ def main() -> int:
             print("the model server did not come up; see", log.name)
             return 3
         print(f"[{time.strftime('%H:%M:%S')}] model server up after {time.time() - t0:.0f} s", flush=True)
-        gguf = str(LLM / "models" / MODELS[size])
         env = dict(os.environ, PYTHONIOENCODING="utf-8",        # "python" in a child command is this environment's
-                   PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
+                   PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""),
+                   DIGEST_SERVER_COMMAND=shown)                 # written into every run record
         if "--model-card" in rest:              # model card data, taken from the running server
             k = rest.index("--model-card")
             card = [sys.executable, "scripts/model_card.py", "--server", url, "--model-file", gguf, "--out", rest[k + 1]]

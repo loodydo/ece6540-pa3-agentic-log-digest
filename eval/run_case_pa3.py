@@ -63,4 +63,7 @@ if __name__ == "__main__":
     extra = ["--agents", "--seed", os.environ.get("DIGEST_SEED", "1"), "--tools-spawn", tool_flags(stem)]
     if "--trace" in argv or "--trace-thinking" in argv:
         sys.stderr = Tee(sys.stderr, Path(os.environ.get("DIGEST_TRACE_DIR") or HERE / "traces_pa3") / f"{stem}.jsonl")
+        if os.environ.get("DIGEST_SERVER_COMMAND"):     # which model server this case ran against (scripts/run_agents.py)
+            print(json.dumps({"win": "RUN", "stage": "server", "command": os.environ["DIGEST_SERVER_COMMAND"],
+                              "seed": int(extra[2])}, separators=(",", ":")), file=sys.stderr)
     sys.exit(main(extra + argv))

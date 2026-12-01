@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics as st
 import sys
 import time
@@ -144,7 +145,8 @@ def main(argv=None) -> int:
                     except Exception:  # noqa: BLE001  (no usable evidence answer)
                         cited, cited_lines = None, None
                     fault_id = window["trigger"]["fault_id"]
-                    row = {"label": a.label, "stand_in": stand_in, "fault": a.fault, "mode": a.mode, "seed": seed,
+                    row = {"label": a.label, "stand_in": stand_in, "server_command": os.environ.get("DIGEST_SERVER_COMMAND"),
+                           "fault": a.fault, "mode": a.mode, "seed": seed,
                            "window": i, "win": window["window_id"], "template": truth["template"],
                            "truth_procedure": truth["procedure"], "outcome": d["conf"], "why": d.get("why", []),
                            "proc": d.get("proc"), "summary": d.get("summary"), "cited_ids": cited,
