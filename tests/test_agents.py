@@ -438,3 +438,41 @@ def test_evalkit_wrapper_on_a_development_window(tmp_path):
     trace = [json.loads(x) for x in (tmp_path / "traces" / "DEV0.jsonl").read_text(encoding="utf-8").splitlines()]
     calls = [c for r in trace if r["win"] == "W000" for c in r.get("tool_calls", [])]
     assert [(c["ok"], c["attempt"]) for c in calls] == [(True, 1), (False, 3)]   # retrieval answered, then the outage
+
+
+def test_eval_report_on_a_development_run(tmp_path, capsys):
+    """evalkit + eval/run_case_pa3.py + scripts/pa3_eval_report.py on three development windows
+    (stand-in agents). The locked cases and windows are not used."""
+    import os
+    import subprocess
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import pa3_eval_report
+    (tmp_path / "dev").mkdir()
+    cases = []
+    for i, tags, expect in ((0, ["normal"], {"conf": "OK", "proc": "PROC-EPS-012A"}),
+                            (4, ["normal", "thermal"], {"conf": "OK", "proc": "PROC-EPS-012A"}),   # wrong on purpose
+                            (11, ["unknown"], {"conf": "LOW"})):
+        (tmp_path / "dev" / f"DEV{i}.json").write_text(json.dumps(SUITE[i][0]), encoding="utf-8")
+        cases.append({"id": f"D{i:02d}", "tags": tags, "criteria": "development window, harness test only",
+                      "input": f"dev/DEV{i}.json",
+                      "checks": [{"level": "shape", "type": "exit_code", "equals": 0}, {"level": "shape", "type": "json_valid"}]
+                      + [{"level": "meaning", "type": "json_field", "path": k, "equals": v} for k, v in expect.items()]})
+    (tmp_path / "cases_dev.jsonl").write_text("\n".join(json.dumps(c) for c in cases) + "\n", encoding="utf-8")
+    wrapper = str(ROOT / "eval" / "run_case_pa3.py").replace("\\", "/")
+    (tmp_path / "eval_dev.json").write_text(json.dumps({"command": f"python {wrapper} --trace {{input}}",
+                                                        "cases": "cases_dev.jsonl", "timeout_s": 300}), encoding="utf-8")
+    env = dict(os.environ, DIGEST_TRACE_DIR=str(tmp_path / "traces"), DIGEST_TOOL_STATES=str(tmp_path / "none.json"),
+               PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
+    run = subprocess.run([sys.executable, str(ROOT / "eval" / "evalkit.py"), "run", "--config", str(tmp_path / "eval_dev.json")],
+                         env=env, capture_output=True, text=True, timeout=600)
+    assert run.returncode == 0, run.stdout + run.stderr
+    folder = next((tmp_path / "runs").iterdir())
+    capsys.readouterr()
+    assert pa3_eval_report.main([str(folder), "--traces", str(tmp_path / "traces")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("D00 [normal] shape pass, meaning pass; conf OK, proc PROC-EPS-012A; cited L018,")
+    assert "search_procedures(" in lines[0] and "-> PROC-EPS-012A,PROC-EPS-012" in lines[0]
+    assert lines[1].startswith("D04 [normal,thermal] shape pass, meaning FAIL; failed: json_field: proc='PROC-TCS-004A'")
+    assert lines[2].startswith("D11 [unknown] shape pass, meaning pass; conf LOW, proc None, fallback RETRIEVAL; cited -")
+    assert "shape pass   3/3" in lines and "meaning pass 2/3" in lines
+    assert "  tag normal: meaning pass 1/2" in lines and "  tag unknown: meaning pass 1/1" in lines

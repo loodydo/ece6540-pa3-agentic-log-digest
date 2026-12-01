@@ -6,5 +6,13 @@
  "PROC-TCS-004B": {
   "title": "Battery overtemperature from heater relay stuck closed",
   "symptoms": "EPS_BATT_T high; HTR2 relay closed while commanded open; heater relay mismatch"
+ },
+ "PROC-ADCS-021A": {
+  "title": "Attitude error from star tracker loss of lock",
+  "symptoms": "ADCS_ATT_ERR high; STR1 no valid solution; sun exclusion; attitude source fallback to SUN_SENSOR"
+ },
+ "PROC-ADCS-021B": {
+  "title": "Attitude error from reaction wheel friction",
+  "symptoms": "ADCS_ATT_ERR high; ADCS_RW3_I high; RW3 speed error; wheel friction; torque command saturated"
  }
 }

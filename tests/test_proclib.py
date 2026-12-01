@@ -165,12 +165,14 @@ def test_pin_file_is_the_pin_of_the_committed_library():
         f'{p["id"]}\n{p["title"]}\n{p["symptoms"]}'.encode("utf-8")).hexdigest()[:16]
 
 
-def test_poison_file_exchanges_the_two_tcs_procedures():
+def test_poison_file_exchanges_two_pairs_and_no_eps_procedure():
     stored = json.loads((ROOT / "sim" / "poison_dev.json").read_text(encoding="utf-8"))
     by_id = {p["id"]: p for p in PROCS}
-    assert stored == make_poison() == {
-        "PROC-TCS-004A": {"title": by_id["PROC-TCS-004B"]["title"], "symptoms": by_id["PROC-TCS-004B"]["symptoms"]},
-        "PROC-TCS-004B": {"title": by_id["PROC-TCS-004A"]["title"], "symptoms": by_id["PROC-TCS-004A"]["symptoms"]}}
+    swap = {"PROC-TCS-004A": "PROC-TCS-004B", "PROC-TCS-004B": "PROC-TCS-004A",
+            "PROC-ADCS-021A": "PROC-ADCS-021B", "PROC-ADCS-021B": "PROC-ADCS-021A"}
+    assert stored == make_poison() == {a: {"title": by_id[b]["title"], "symptoms": by_id[b]["symptoms"]}
+                                       for a, b in swap.items()}
+    assert not any("EPS" in pid for pid in stored)
 
 
 def test_pinned_client_accepts_the_qualified_library(server):

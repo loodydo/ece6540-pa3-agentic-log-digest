@@ -8,7 +8,17 @@
              Runaway stop 16384 tokens per call.
 2b, 4b, 9b   scripts/start-bonsai2-<size>.cmd: context 16384, runaway stop 8192 tokens per call.
 
-Everything after the size is passed to scripts/run_agents_suite.py, which also starts the
+    python scripts/run_agents.py 27b --exec python eval/evalkit.py run --config eval/eval_pa3_27b.json
+    python scripts/run_agents.py 27b --model-card results/model_card_27b.json --exec
+
+--exec COMMAND...   run COMMAND against the server instead of the suite runner ("python" in it
+                    is this environment's). With nothing after --exec the server is only started
+                    and stopped (useful with --model-card).
+--model-card OUT    write scripts/model_card.py's JSON for the running server first
+                    (--card-runs FILE adds measured speeds from a suite-runner record file).
+--port N            another port than 8080.
+
+Everything else after the size is passed to scripts/run_agents_suite.py, which also starts the
 procedure-library server unless --tools-url is given. The startup self-test uses the Part 2
 canary record of this model if this server passes it, otherwise an integrity record (made on
 first use with `python -m sim.make_canary --integrity`); --canary FILE picks one explicitly.
@@ -106,7 +116,24 @@ def main() -> int:
             return 3
         print(f"[{time.strftime('%H:%M:%S')}] model server up after {time.time() - t0:.0f} s", flush=True)
         gguf = str(LLM / "models" / MODELS[size])
-        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8",        # "python" in a child command is this environment's
+                   PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
+        if "--model-card" in rest:              # model card data, taken from the running server
+            k = rest.index("--model-card")
+            card = [sys.executable, "scripts/model_card.py", "--server", url, "--model-file", gguf, "--out", rest[k + 1]]
+            del rest[k:k + 2]
+            if "--card-runs" in rest:
+                k = rest.index("--card-runs")
+                card += ["--runs", rest[k + 1]]
+                del rest[k:k + 2]
+            subprocess.call(card, cwd=ROOT, env=env)
+        if "--exec" in rest:                    # run another command against this server instead of the suite runner
+            k = rest.index("--exec")
+            command, rest = rest[k + 1:], rest[:k]
+            print(f"[{time.strftime('%H:%M:%S')}] {' '.join(command)}", flush=True)
+            rc = subprocess.call(command, cwd=ROOT, env=env) if command else 0
+            print(f"[{time.strftime('%H:%M:%S')}] command exit code {rc}", flush=True)
+            return rc
         if "--canary" in rest:
             k = rest.index("--canary")
             canary = rest[k + 1]
