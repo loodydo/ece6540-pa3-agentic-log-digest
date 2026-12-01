@@ -95,3 +95,5 @@ Model: Bonsai 2 27B (Ternary-Bonsai-2-27B, PQ2_0 GGUF) on the PrismML llama.cpp 
 | inject_cascade_protected | 6 | 0 | 6 | 0 |
 
 One fallback in each 12-window run is expected: case A02's channel isn't in the dictionary.
+
+A comparison run with thinking left on (`bonsai2-27b-think`, `LLM_MAX_TOKENS=1500`) gave 1 correct digest and 11 fallbacks: the model used its whole token budget reasoning, so Triage returned no JSON in 9 windows.
