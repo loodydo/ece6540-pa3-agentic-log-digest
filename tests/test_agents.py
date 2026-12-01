@@ -526,9 +526,8 @@ def test_cli_agents_with_a_spawned_tool_server(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["why"] == ["TOOL_UNAVAILABLE"]
 
 
-def test_suite_runner_and_quickstart_with_the_standin(tmp_path, capsys):
+def test_suite_runner_with_the_standin(tmp_path, capsys):
     sys.path.insert(0, str(ROOT / "scripts"))
-    import quickstart
     import run_agents_suite as runner
     assert runner.main(["--label", "t", "--tools-spawn", "", "--windows", "0", "3", "11", "--seeds", "1", "2",
                         "--out", str(tmp_path)]) == 0
@@ -544,13 +543,29 @@ def test_suite_runner_and_quickstart_with_the_standin(tmp_path, capsys):
     assert rows[2]["e1"] is None and rows[2]["e2"] == {"rank1": None, "lead": 0.0}    # no procedure answers PAY_F001
     text = (tmp_path / "table.md").read_text(encoding="utf-8")
     assert text.startswith("STAND-IN") and "| pooled | 6 | 2 | 4 | 0 |" in text
+    assert all(set(r["design"]) >= {"tag", "commit", "pipeline_equals_tag"} for r in rows)    # which frozen design
     with pytest.raises(SystemExit):
         runner.main(["--label", "t", "--windows", "600", "--out", str(tmp_path)])
     capsys.readouterr()
-    assert quickstart.main() == 0
-    shown = capsys.readouterr().out
-    assert "not a model" in shown and shown.count('"conf":"OK"') == 2 and '"why":["RETRIEVAL"]' in shown
-    assert "tool call by the Procedure agent: search_procedures" in shown
+
+
+def test_design_tag_of_an_archive_and_transcript_of_a_standin_event(tmp_path):
+    from proclib.spawn import spawn
+    from scripts.design_tag import tag_of
+    from scripts.transcript import transcript
+    assert tag_of("design-frozen-3") == "design-frozen-3" and tag_of("design-frozen-3-4-gabc1234") == "design-frozen-3"
+    assert tag_of("design-frozen-12-g0a1b2c3") == "design-frozen"
+    window, truth = make_window(0)
+    with spawn("") as tools:
+        pipe = Pipeline(Config(agents=True, seed=1, tools_url=tools.url), ReferenceBackend())
+        n0 = len(pipe.obs.records)
+        digest = pipe.run(window)
+        text = transcript(pipe.obs.records[n0:], window, truth["procedure"], digest)
+    assert "Event W000. True procedure: PROC-EPS-012A." in text and "Agent 1, Evidence" in text
+    assert "Hand-off, made by code" in text and "FDIR EPS_F012 SEV3 EPS: Battery undervoltage" in text
+    assert "search_procedures" in text and "PROC-EPS-012A (score" in text
+    assert "Gates: retrieval pass, bytes pass, coverage pass, grounding pass" in text
+    assert "Sent to the ground: the digest" in text and "Token budget: generated 0 of 7000 tokens" in text
 
 
 def test_evalkit_wrapper_on_a_development_window(tmp_path):
@@ -615,3 +630,51 @@ def test_eval_report_on_a_development_run(tmp_path, capsys):
     assert lines[2].startswith("D11 [unknown] shape pass, meaning pass; conf LOW, proc None, fallback RETRIEVAL; cited -")
     assert "shape pass   3/3" in lines and "meaning pass 2/3" in lines
     assert "  tag normal: meaning pass 1/2" in lines and "  tag unknown: meaning pass 1/1" in lines
+
+
+def test_grade_py_glue_on_development_windows(tmp_path, capsys):
+    """scripts/grade.py without a model server: its event loop on a stand-in pipeline, and its
+    evalkit glue on one development window. No evaluation case is used."""
+    import os
+    from proclib.spawn import spawn
+    from scripts import grade
+    out = tmp_path / "out"
+    out.mkdir()
+    events = [(SUITE[i][0]["window_id"], SUITE[i][0], SUITE[i][1]["procedure"]) for i in (0, 11)]
+    events += [("not_a_window", {"hello": 1}, None), ("bad_trigger", dict(SUITE[0][0], trigger="x"), None)]
+    with spawn("") as tools:
+        pipe = Pipeline(Config(agents=True, seed=1, tools_url=tools.url), ReferenceBackend())
+        rows = grade.events_through(pipe, events, 1, out, "(stand-in, no server)")
+    grade.summary(rows)
+    shown = capsys.readouterr().out
+    assert [grade.verdict(r) for r in rows] == [
+        "digest, procedure PROC-EPS-012A: right", "raw-line fallback (RETRIEVAL)", "raw-line fallback (C1_VERSION)",
+        "nothing: the input could not be processed (AttributeError)"]
+    assert "Agent 2, Procedure" in shown and "Sent to the ground: the raw-line fallback, reason RETRIEVAL" in shown
+    assert "| W000 | PROC-EPS-012A | digest, procedure PROC-EPS-012A: right |" in shown
+    assert "The pipeline could not process this input" in shown
+    logged = [json.loads(x) for x in (out / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [r["event"] for r in logged] == ["W000", "W011", "not_a_window"] and logged[0]["trace"][0]["stage"] == "validate"
+    assert json.loads((out / "W000.digest.json").read_text(encoding="utf-8"))["proc"] == "PROC-EPS-012A"
+    assert (out / "W011.transcript.txt").read_text(encoding="utf-8").startswith("Event W011. True procedure: NONE.")
+
+    window = ROOT / "eval" / "_grade_devtest_window.json"   # evalkit runs the command in eval/: a plain relative name
+    cases = tmp_path / "cases_dev.jsonl"
+    cases.write_text(json.dumps({
+        "id": "D04", "tags": ["normal"], "criteria": "development window, harness test only", "input": window.name,
+        "expect": {"procedure": "PROC-TCS-004A"},
+        "checks": [{"level": "shape", "type": "exit_code", "equals": 0}, {"level": "shape", "type": "json_valid"},
+                   {"level": "meaning", "type": "json_field", "path": "proc", "equals": "PROC-TCS-004A"}]}) + "\n", encoding="utf-8")
+    env = dict(os.environ, DIGEST_SEED="1", DIGEST_TOOL_STATES=str(tmp_path / "none.json"))
+    try:
+        window.write_text(json.dumps(SUITE[4][0]), encoding="utf-8")
+        run = grade.run_evaluation("devtest", str(cases), "checks_pa3.py", "", out, env, "harness test")
+    finally:
+        window.unlink(missing_ok=True)
+    assert run is not None and not (ROOT / "eval" / "_grade_devtest.json").exists()      # the temporary config is removed
+    case = json.loads((run / "cases" / "D04.json").read_text(encoding="utf-8"))
+    assert all(c["ok"] for c in case["checks"]) and json.loads(case["result"]["stdout"])["proc"] == "PROC-TCS-004A"
+    trace = [json.loads(x) for x in (out / "evaluation_devtest" / "traces" / f"{window.stem}.jsonl")
+             .read_text(encoding="utf-8").splitlines()]
+    assert trace[0]["win"] == "RUN" and trace[0]["stage"] == "run" and trace[0]["seed"] == 1 and "tag" in trace[0]["design"]
+    assert json.loads((run / "manifest.json").read_text(encoding="utf-8"))["config"]["notes"] == "harness test"

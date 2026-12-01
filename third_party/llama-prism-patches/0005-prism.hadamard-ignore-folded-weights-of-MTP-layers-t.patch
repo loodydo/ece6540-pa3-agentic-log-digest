@@ -1,0 +1,31 @@
+From a5a14eeb161596fa3007dbfe957cc94e433ce693 Mon Sep 17 00:00:00 2001
+From: local-build <local-build@localhost>
+Date: Wed, 30 Sep 2026 20:32:57 -0600
+Subject: [PATCH 5/5] prism.hadamard: ignore folded weights of MTP layers that
+ are not loaded
+
+A drafter appended to the model file can list its
+Hadamard-folded head in prism.hadamard.weight_names. Without MTP drafting
+the loader skips the MTP layers, and the Hadamard setup then aborted the
+load because that head was missing (e.g. llama-server --spec-type none).
+---
+ src/llama-model.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 2e9e435e..9cba23f7 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2002,6 +2002,12 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+                 }
+             }
+             if (weight == nullptr) {
++                // the MTP layers (blk.N with N >= n_layer) are not loaded when no MTP drafting was requested, and a
++                // drafter appended to the model file may list its Hadamard-folded head
++                int il = -1;
++                if (!ml.load_mtp && sscanf(weight_name.c_str(), "blk.%d.", &il) == 1 && il >= (int) hparams.n_layer()) {
++                    continue;
++                }
+                 throw std::runtime_error(format("prism.hadamard weight not found: %s", weight_name.c_str()));
+             }
+             if (weight->ne[0] % block_size != 0) {

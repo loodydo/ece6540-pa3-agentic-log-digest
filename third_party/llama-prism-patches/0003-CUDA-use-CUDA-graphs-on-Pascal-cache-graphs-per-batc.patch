@@ -1,0 +1,51 @@
+From dab4d1ed8cc0a0255dfb7cc2977f61fc4a0254cf Mon Sep 17 00:00:00 2001
+From: local-build <local-build@localhost>
+Date: Wed, 30 Sep 2026 13:33:31 -0600
+Subject: [PATCH 3/5] CUDA: use CUDA graphs on Pascal, cache graphs per batch
+ shape
+
+On the Tesla P100 (sm_60) CUDA graphs remove the launch overhead of the many
+small kernels in token generation: Ternary-Bonsai-2-27B PQ2_0 tg128
+29.3 -> 33.1 t/s, with the Qwen3.8 MTP draft 33.7 -> 36.1 t/s, greedy output
+byte-identical. GGML_CUDA_DISABLE_GRAPHS=1 still turns them off.
+
+The graph key now mixes the node count and the first node's shape into the
+first node's address, so graphs of different batch sizes (the 1-4 token
+batches of speculative decoding) no longer replace each other's CUDA graph.
+---
+ ggml/src/ggml-cuda/ggml-cuda.cu | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 419ce8f9..bedfc41d 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2591,7 +2591,16 @@ static bool ggml_cuda_graph_check_compability(ggml_cgraph * cgraph) {
+ }
+ 
+ static const void * ggml_cuda_graph_get_key(ggml_cgraph * cgraph) {
+-    return cgraph->nodes[0];
++    // Graphs of different batch sizes (e.g. the 1-4 token batches of speculative decoding) are built in the same
++    // buffer and share their first node's address, so with that address alone as the key they keep replacing each
++    // other's CUDA graph. Mixing in the node count and the first node's shape gives each of them its own graph.
++    const ggml_tensor * node0 = cgraph->nodes[0];
++    uint64_t key = (uint64_t) (uintptr_t) node0;
++    key = key * 0x100000001b3ull ^ (uint64_t) cgraph->n_nodes;
++    for (int i = 0; i < GGML_MAX_DIMS; ++i) {
++        key = key * 0x100000001b3ull ^ (uint64_t) node0->ne[i];
++    }
++    return (const void *) (uintptr_t) key;
+ }
+ 
+ static bool ggml_cuda_graph_update_required(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph) {
+@@ -4788,7 +4797,9 @@ static bool ggml_cuda_graph_set_enabled(ggml_backend_cuda_context * cuda_ctx, co
+     ggml_cuda_graph * graph = cuda_ctx->cuda_graph(graph_key);
+ 
+     if (graph->graph == nullptr) {
+-        if (ggml_cuda_info().devices[cuda_ctx->device].cc < GGML_CUDA_CC_VOLTA) {
++        // Pascal also uses CUDA graphs: on the Tesla P100 they speed up token generation by ~13% by removing the
++        // launch overhead of the many small kernels. GGML_CUDA_DISABLE_GRAPHS=1 turns them off.
++        if (ggml_cuda_info().devices[cuda_ctx->device].cc < GGML_CUDA_CC_PASCAL) {
+             if (!graph->disable_due_to_gpu_arch) {
+                 GGML_LOG_DEBUG("%s: disabling CUDA graphs due to GPU architecture\n", __func__);
+             }

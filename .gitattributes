@@ -1,2 +1,5 @@
 # Keep every file byte for byte: no line-ending conversion on any platform.
 * -text
+# In an archive made with `git archive`, DESIGN holds the commit and its design tag
+# (scripts/design_tag.py reads it where there is no git checkout).
+DESIGN export-subst

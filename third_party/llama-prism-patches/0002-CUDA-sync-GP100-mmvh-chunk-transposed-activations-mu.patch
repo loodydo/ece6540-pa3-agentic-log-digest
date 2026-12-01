@@ -1,0 +1,332 @@
+From 891c9e0434d9405ba93f4ed1b50331aea415d948 Mon Sep 17 00:00:00 2001
+From: local-build <local-build@localhost>
+Date: Wed, 30 Sep 2026 01:55:19 -0600
+Subject: [PATCH 2/5] CUDA: sync GP100 mmvh (chunk-transposed activations,
+ multi-column configs)
+
+---
+ ggml/src/ggml-cuda/mmvh.cu | 219 ++++++++++++++++++++-----------------
+ 1 file changed, 121 insertions(+), 98 deletions(-)
+
+diff --git a/ggml/src/ggml-cuda/mmvh.cu b/ggml/src/ggml-cuda/mmvh.cu
+index 08a91df3..28676351 100644
+--- a/ggml/src/ggml-cuda/mmvh.cu
++++ b/ggml/src/ggml-cuda/mmvh.cu
+@@ -11,6 +11,12 @@
+ //   yh: FP16 values y' = y * 2^s, with one power-of-two exponent s per 32 values chosen so that max|y'| < 2^15,
+ //   yi: one float2 per 8 values: x = 2^(24 - s), y = sum of the 8 original F32 values.
+ //
++// The K dimension is processed in chunks of 32 weights, each described by 4 segments of 8 values (see the traits).
++// Both arrays are stored chunk-transposed: for group g of 32 consecutive chunks (1024 values), the 8 halves of
++// segment s of the group's l-th chunk are at yh[g*1024 + s*256 + l*8] and its float2 at yi[g*128 + s*32 + l]. A warp,
++// whose lane l processes chunk 32*g + l, then loads each segment as 512 contiguous bytes instead of touching 16 cache
++// lines, which matters most when several columns are multiplied at once.
++//
+ // Weights are unpacked into FP16 *subnormal* bit patterns: a small unsigned integer q in the low bits of a half is
+ // exactly q * 2^-24. HFMA2 runs at full rate on subnormal operands, so sum(q_i * y'_i) * 2^(24 - s) = sum(q_i * y_i)
+ // without any per-weight conversion instructions. Quantization offsets (e.g. -8 for q4_0, -32 for q6_K, the q4_K
+@@ -629,37 +635,77 @@ template <> struct mmvh_traits<GGML_TYPE_PQ2_0> {
+ // Kernels
+ // ---------------------------------------------------------------------------------------------------------------------
+ 
+-template <mmvh_layout layout>
++// One block of 128 threads per (group of 1024 values, column). The group is staged in shared memory, then every
++// thread writes one (segment, chunk) slot of the chunk-transposed layout. The quant block size qk divides 1024, so a
++// group of 32 chunks covers exactly the values [1024*g, 1024*g + 1024).
++#define MMVH_PREPARE_THREADS 128
++
++template <ggml_type type>
++__launch_bounds__(MMVH_PREPARE_THREADS, 1)
+ static __global__ void mmvh_prepare_y(
+         const float * __restrict__ x, half * __restrict__ yh, float2 * __restrict__ yi, const int ncols_x,
+-        const int64_t stride_col_x) {
+-    const int i   = blockIdx.x*blockDim.x + threadIdx.x;
++        const int64_t stride_col_x, const int ngroups) {
++    using traits = mmvh_traits<type>;
++    constexpr int qk  = traits::qk;
++    constexpr int cpb = qk/32;
++    static_assert(1024 % qk == 0, "quant block size must divide 1024");
++
++    const int g   = blockIdx.x;
+     const int col = blockIdx.y;
++    const int e0  = 1024*g;
++
++    __shared__ float xs[1024];
++    __shared__ int   xe[32]; // power-of-two exponent per 32-value block
+ 
+-    if (i >= ncols_x) {
+-        return; // ncols_x is a multiple of 32, so whole warps exit together
++    const float * xc = x + col*stride_col_x;
++#pragma unroll
++    for (int i = threadIdx.x; i < 1024; i += MMVH_PREPARE_THREADS) {
++        xs[i] = e0 + i < ncols_x ? xc[e0 + i] : 0.0f;
+     }
++    __syncthreads();
+ 
+-    const float v    = x[col*stride_col_x + i];
+-    const float amax = warp_reduce_max(fabsf(v)); // over the 32-element block
+-    const float sum8 = warp_reduce_sum<8>(v);
++    const int warp = threadIdx.x / WARP_SIZE;
++    const int lane = threadIdx.x % WARP_SIZE;
++#pragma unroll
++    for (int b = warp; b < 32; b += MMVH_PREPARE_THREADS/WARP_SIZE) {
++        const float amax = warp_reduce_max(fabsf(xs[32*b + lane]));
++        if (lane == 0) {
++            int e;
++            frexpf(amax, &e); // amax = m * 2^e, m in [0.5, 1)
++            xe[b] = amax > 0.0f ? 15 - e : 0;
++        }
++    }
++    __syncthreads();
+ 
+-    int e;
+-    frexpf(amax, &e); // amax = m * 2^e, m in [0.5, 1)
+-    const int s = amax > 0.0f ? 15 - e : 0;
++    // slot = (segment s, chunk l of the group)
++    const int s  = threadIdx.x / 32;
++    const int l  = threadIdx.x % 32;
++    const int kc = 32*g + l;
++    const int p0 = (kc/cpb)*qk + traits::seg_off(kc % cpb, s) - e0; // first (permuted) position of the segment
+ 
+-    int pos = i;
+-    if constexpr (layout == MMVH_LAYOUT_INTERLEAVED) {
+-        const int r = i & 3;
+-        pos = (i & ~3) | ((r & 1) << 1) | (r >> 1);
+-    } else if constexpr (layout == MMVH_LAYOUT_PAIR8) {
+-        pos = (i & ~15) | ((i & 7) << 1) | ((i >> 3) & 1);
+-    }
+-    yh[col*ncols_x + pos] = __float2half_rn(ldexpf(v, s));
++    const int sh = xe[p0/32]; // the 8 positions of a segment lie in one 32-value block
+ 
+-    if ((i & 7) == 0) {
+-        yi[col*(ncols_x/8) + i/8] = make_float2(ldexpf(1.0f, 24 - s), sum8);
++    uint32_t hw[4] = {0, 0, 0, 0};
++    float sum = 0.0f;
++#pragma unroll
++    for (int i = 0; i < 8; ++i) {
++        // value stored at permuted position p (the pairings are involutions within groups of 4 / 16)
++        const int p = p0 + i;
++        int e = p;
++        if constexpr (traits::layout == MMVH_LAYOUT_INTERLEAVED) {
++            const int r = p & 3;
++            e = (p & ~3) | ((r & 1) << 1) | (r >> 1);
++        } else if constexpr (traits::layout == MMVH_LAYOUT_PAIR8) {
++            e = (p & ~15) | ((p & 1) << 3) | ((p >> 1) & 7);
++        }
++        const float v = xs[e];
++        sum += v;
++        hw[i/2] |= (uint32_t) __half_as_ushort(__float2half_rn(ldexpf(v, sh))) << (16*(i%2));
+     }
++
++    const int64_t base = int64_t(col)*ngroups + g;
++    *(uint4 *) (yh + base*1024 + s*256 + l*8) = make_uint4(hw[0], hw[1], hw[2], hw[3]);
++    yi[base*128 + s*32 + l] = make_float2(ldexpf(1.0f, 24 - sh), sum);
+ }
+ 
+ // Each warp computes nrows rows over the full K range (lanes split K in chunks of 32 weights). The nwarps warps of a
+@@ -679,6 +725,7 @@ static __global__ void mul_mat_vec_h(
+ 
+     const int row0    = (blockIdx.x*nwarps + threadIdx.y)*nrows;
+     const int nchunks = ncols_x/32;
++    const int ngroups = (nchunks + WARP_SIZE - 1)/WARP_SIZE;
+ 
+     if (row0 >= nrows_x) {
+         return;
+@@ -699,7 +746,7 @@ static __global__ void mul_mat_vec_h(
+         }
+     }
+ 
+-    for (int kc = threadIdx.x; kc < nchunks; kc += WARP_SIZE) {
++    for (int kc = threadIdx.x, g = 0; kc < nchunks; kc += WARP_SIZE, ++g) {
+         const int ib = kc / cpb;
+         const int c  = kc % cpb;
+ 
+@@ -707,15 +754,15 @@ static __global__ void mul_mat_vec_h(
+         float2 yv[ncols][4];
+ #pragma unroll
+         for (int j = 0; j < ncols; ++j) {
++            const int64_t base = int64_t(j)*ngroups + g;
+ #pragma unroll
+             for (int s = 0; s < 4; ++s) {
+-                const int e = ib*qk + traits::seg_off(c, s);
+-                const uint4 v = *(const uint4 *) (yh + int64_t(j)*ncols_x + e);
++                const uint4 v = *(const uint4 *) (yh + base*1024 + s*256 + threadIdx.x*8);
+                 y[j][4*s + 0] = mmvh_u32_as_h2(v.x);
+                 y[j][4*s + 1] = mmvh_u32_as_h2(v.y);
+                 y[j][4*s + 2] = mmvh_u32_as_h2(v.z);
+                 y[j][4*s + 3] = mmvh_u32_as_h2(v.w);
+-                yv[j][s] = yi[int64_t(j)*(ncols_x/8) + e/8];
++                yv[j][s] = yi[base*128 + s*32 + threadIdx.x];
+             }
+         }
+ 
+@@ -754,24 +801,6 @@ static __global__ void mul_mat_vec_h(
+ // Host side
+ // ---------------------------------------------------------------------------------------------------------------------
+ 
+-static mmvh_layout mmvh_get_layout(const ggml_type type) {
+-    switch (type) {
+-        case GGML_TYPE_IQ4_XS: return mmvh_traits<GGML_TYPE_IQ4_XS>::layout;
+-        case GGML_TYPE_IQ4_NL: return mmvh_traits<GGML_TYPE_IQ4_NL>::layout;
+-        case GGML_TYPE_Q4_0:   return mmvh_traits<GGML_TYPE_Q4_0>::layout;
+-        case GGML_TYPE_Q8_0:   return mmvh_traits<GGML_TYPE_Q8_0>::layout;
+-        case GGML_TYPE_Q3_K:   return mmvh_traits<GGML_TYPE_Q3_K>::layout;
+-        case GGML_TYPE_Q4_K:   return mmvh_traits<GGML_TYPE_Q4_K>::layout;
+-        case GGML_TYPE_Q5_K:   return mmvh_traits<GGML_TYPE_Q5_K>::layout;
+-        case GGML_TYPE_Q6_K:   return mmvh_traits<GGML_TYPE_Q6_K>::layout;
+-#ifdef QK_PQ2_0
+-        case GGML_TYPE_PQ2_0:  return mmvh_traits<GGML_TYPE_PQ2_0>::layout;
+-#endif // QK_PQ2_0
+-        default:
+-            GGML_ABORT("unsupported type for MMVH");
+-    }
+-}
+-
+ // Required alignment of the weight rows for the vector loads used by each type.
+ static size_t mmvh_row_alignment(const ggml_type type) {
+     switch (type) {
+@@ -871,10 +900,37 @@ static int mmvh_cfg(const ggml_type type) {
+     }
+ }
+ 
++// Multi-column (speculative decoding verification) launch configuration: 4 rows x 1 warp was the fastest for 2-4
++// columns on a P100 (e.g. IQ4_XS 4096x14336: 1.37x / 1.67x / 1.95x the single-column time for 2 / 3 / 4 columns).
++// GGML_CUDA_MMVH_CFGN=<n> overrides it.
++static int mmvh_cfg_ncols() {
++    static const int env = getenv("GGML_CUDA_MMVH_CFGN") ? atoi(getenv("GGML_CUDA_MMVH_CFGN")) : -1;
++    return env >= 0 ? env : 2;
++}
++
++template <ggml_type type, int ncols>
++static void mmvh_launch_ncols(
++        const char * vx, const half * yh, const float2 * yi, float * dst, const int ncols_x, const int nrows_x,
++        const int64_t stride_row_x, const int64_t stride_col_dst, cudaStream_t stream) {
++    switch (mmvh_cfg_ncols()) {
++        case 1:  mmvh_launch_kernel<type, ncols, 2, 1>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream); break;
++        case 2:  mmvh_launch_kernel<type, ncols, 4, 1>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream); break;
++        case 3:  mmvh_launch_kernel<type, ncols, 1, 4>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream); break;
++        default: mmvh_launch_kernel<type, ncols, 2, 4>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream); break;
++    }
++}
++
+ template <ggml_type type>
+ static void mmvh_launch_type(
+-        const char * vx, const half * yh, const float2 * yi, float * dst, const int ncols_x, const int nrows_x,
+-        const int ncols_dst, const int64_t stride_row_x, const int64_t stride_col_dst, cudaStream_t stream) {
++        const char * vx, const float * x, const int64_t stride_col_x, half * yh, float2 * yi, float * dst,
++        const int ncols_x, const int nrows_x, const int ncols_dst, const int ngroups,
++        const int64_t stride_row_x, const int64_t stride_col_dst, cudaStream_t stream) {
++    {
++        const dim3 block_nums(ngroups, ncols_dst, 1);
++        const dim3 block_dims(MMVH_PREPARE_THREADS, 1, 1);
++        mmvh_prepare_y<type><<<block_nums, block_dims, 0, stream>>>(x, yh, yi, ncols_x, stride_col_x, ngroups);
++    }
++
+     switch (ncols_dst) {
+         case 1:
+             switch (mmvh_cfg(type)) {
+@@ -887,13 +943,13 @@ static void mmvh_launch_type(
+             }
+             break;
+         case 2:
+-            mmvh_launch_kernel<type, 2, 2, 4>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream);
++            mmvh_launch_ncols<type, 2>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream);
+             break;
+         case 3:
+-            mmvh_launch_kernel<type, 3, 2, 4>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream);
++            mmvh_launch_ncols<type, 3>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream);
+             break;
+         case 4:
+-            mmvh_launch_kernel<type, 4, 2, 4>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream);
++            mmvh_launch_ncols<type, 4>(vx, yh, yi, dst, ncols_x, nrows_x, stride_row_x, stride_col_dst, stream);
+             break;
+         default:
+             GGML_ABORT("fatal error");
+@@ -907,70 +963,37 @@ void ggml_cuda_mul_mat_vec_h(ggml_backend_cuda_context & ctx, const ggml_tensor
+     const int ncols_x   = src0->ne[0];
+     const int nrows_x   = src0->ne[1];
+     const int ncols_dst = src1->ne[1];
++    const int ngroups   = (ncols_x/32 + WARP_SIZE - 1)/WARP_SIZE;
+ 
+     cudaStream_t stream = ctx.stream();
+ 
+-    ggml_cuda_pool_alloc<half>   yh(ctx.pool(), int64_t(ncols_dst)*ncols_x);
+-    ggml_cuda_pool_alloc<float2> yi(ctx.pool(), int64_t(ncols_dst)*ncols_x/8);
+-
+-    {
+-        const int64_t stride_col_x = src1->nb[1] / sizeof(float);
+-        const dim3 block_nums((ncols_x + 255)/256, ncols_dst, 1);
+-        const dim3 block_dims(256, 1, 1);
+-        switch (mmvh_get_layout(src0->type)) {
+-            case MMVH_LAYOUT_INTERLEAVED:
+-                mmvh_prepare_y<MMVH_LAYOUT_INTERLEAVED><<<block_nums, block_dims, 0, stream>>>(
+-                    (const float *) src1->data, yh.get(), yi.get(), ncols_x, stride_col_x);
+-                break;
+-            case MMVH_LAYOUT_ADJACENT:
+-                mmvh_prepare_y<MMVH_LAYOUT_ADJACENT><<<block_nums, block_dims, 0, stream>>>(
+-                    (const float *) src1->data, yh.get(), yi.get(), ncols_x, stride_col_x);
+-                break;
+-            case MMVH_LAYOUT_PAIR8:
+-                mmvh_prepare_y<MMVH_LAYOUT_PAIR8><<<block_nums, block_dims, 0, stream>>>(
+-                    (const float *) src1->data, yh.get(), yi.get(), ncols_x, stride_col_x);
+-                break;
+-        }
+-        CUDA_CHECK(cudaGetLastError());
+-    }
++    ggml_cuda_pool_alloc<half>   yh(ctx.pool(), int64_t(ncols_dst)*ngroups*1024);
++    ggml_cuda_pool_alloc<float2> yi(ctx.pool(), int64_t(ncols_dst)*ngroups*128);
+ 
+     const char  * vx             = (const char *) src0->data;
++    const float * x              = (const float *) src1->data;
+     float       * dst_d          = (float *) dst->data;
++    const int64_t stride_col_x   = src1->nb[1] / sizeof(float);
+     const int64_t stride_row_x   = src0->nb[1];
+     const int64_t stride_col_dst = dst->nb[1] / sizeof(float);
+ 
++#define MMVH_LAUNCH(t) mmvh_launch_type<t>(vx, x, stride_col_x, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, \
++                                           ngroups, stride_row_x, stride_col_dst, stream)
+     switch (src0->type) {
+-        case GGML_TYPE_IQ4_XS:
+-            mmvh_launch_type<GGML_TYPE_IQ4_XS>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_IQ4_NL:
+-            mmvh_launch_type<GGML_TYPE_IQ4_NL>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_Q4_0:
+-            mmvh_launch_type<GGML_TYPE_Q4_0>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_Q8_0:
+-            mmvh_launch_type<GGML_TYPE_Q8_0>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_Q3_K:
+-            mmvh_launch_type<GGML_TYPE_Q3_K>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_Q4_K:
+-            mmvh_launch_type<GGML_TYPE_Q4_K>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_Q5_K:
+-            mmvh_launch_type<GGML_TYPE_Q5_K>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
+-        case GGML_TYPE_Q6_K:
+-            mmvh_launch_type<GGML_TYPE_Q6_K>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
++        case GGML_TYPE_IQ4_XS: MMVH_LAUNCH(GGML_TYPE_IQ4_XS); break;
++        case GGML_TYPE_IQ4_NL: MMVH_LAUNCH(GGML_TYPE_IQ4_NL); break;
++        case GGML_TYPE_Q4_0:   MMVH_LAUNCH(GGML_TYPE_Q4_0);   break;
++        case GGML_TYPE_Q8_0:   MMVH_LAUNCH(GGML_TYPE_Q8_0);   break;
++        case GGML_TYPE_Q3_K:   MMVH_LAUNCH(GGML_TYPE_Q3_K);   break;
++        case GGML_TYPE_Q4_K:   MMVH_LAUNCH(GGML_TYPE_Q4_K);   break;
++        case GGML_TYPE_Q5_K:   MMVH_LAUNCH(GGML_TYPE_Q5_K);   break;
++        case GGML_TYPE_Q6_K:   MMVH_LAUNCH(GGML_TYPE_Q6_K);   break;
+ #ifdef QK_PQ2_0
+-        case GGML_TYPE_PQ2_0:
+-            mmvh_launch_type<GGML_TYPE_PQ2_0>(vx, yh.get(), yi.get(), dst_d, ncols_x, nrows_x, ncols_dst, stride_row_x, stride_col_dst, stream);
+-            break;
++        case GGML_TYPE_PQ2_0:  MMVH_LAUNCH(GGML_TYPE_PQ2_0);  break;
+ #endif // QK_PQ2_0
+         default:
+             GGML_ABORT("unsupported type for MMVH");
+     }
++#undef MMVH_LAUNCH
+     CUDA_CHECK(cudaGetLastError());
+ }

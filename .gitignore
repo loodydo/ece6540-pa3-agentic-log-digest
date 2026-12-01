@@ -11,3 +11,6 @@ submission/
 runs/
 data/canary_27b_local.json
 eval/_grade_*.json
+# Part 3 evaluation runs are kept under results/evaluation/ (scripts/collect_evaluation.py)
+eval/traces_pa3/
+eval/runs/202612*/

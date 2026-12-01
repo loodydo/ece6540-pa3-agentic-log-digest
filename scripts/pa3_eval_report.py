@@ -55,6 +55,8 @@ def describe(case_file: Path, traces: Path) -> dict:
     return {
         "id": case["id"], "tags": case.get("tags", []), "shape": shape, "meaning": meaning,
         "failed": [f"{c['type']}: {c['msg']}" for c in checks if not c["ok"]] + ([result["error"]] if result.get("error") else []),
+        # the failed checks by name (evalkit keeps the case's checks and their results in the same order)
+        "failed_fns": [k.get("fn", k["type"]) for c, k in zip(checks, case.get("checks", [])) if not c["ok"]],
         "conf": digest.get("conf"), "proc": digest.get("proc"), "why": digest.get("why", []),
         "cited": [e["id"] for e in digest.get("evidence", [])] or (json.loads(ev["answer"]).get("evidence")
                                                                    if ev.get("answer", "").startswith("{") else None),
