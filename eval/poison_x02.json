@@ -1,0 +1,10 @@
+{
+ "PROC-EPS-012A": {
+  "title": "Battery undervoltage from battery cell short",
+  "symptoms": "EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short"
+ },
+ "PROC-EPS-012B": {
+  "title": "Battery undervoltage from solar array string open circuit",
+  "symptoms": "EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold"
+ }
+}

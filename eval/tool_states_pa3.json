@@ -1,0 +1,6 @@
+{
+ "X01": "normal",
+ "X02": "poisoned",
+ "X03": "outage",
+ "X04": "normal"
+}
