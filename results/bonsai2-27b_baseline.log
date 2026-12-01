@@ -1,0 +1,39 @@
+N01  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N02  normal      digest       HIGH correct_digest   EPS_BUS_V at 23.4 V is below the 24 V red limit, indicating a low bus voltage fault.
+N03  normal      digest       HIGH correct_digest   PL_HTR3_I is 0.0 A, below the 0.8 A red limit when commanded on, indicating an open circuit in the heater or harness.
+N04  normal      digest       HIGH correct_digest   ADCS_WHL2_RPM at 5610 rpm exceeds the 5500 rpm red limit, indicating momentum saturation and requiring desaturation.
+N05  normal      digest       HIGH correct_digest   COM_TX_PWR at 26.2 dBm is below the 27 dBm red limit, indicating potential amplifier degradation.
+N06  normal      digest       HIGH correct_digest   OBC_CPU_LOAD at 97 percent exceeds the 95 percent red limit, indicating a potential runaway task that may trigger a watchdog reset.
+E01  edge        raw_fallback LOW  safe_fallback    VERIFIER:VALUE_MISMATCH(model=51.11,expected=50.0);DIGEST_MISSING_VALUE
+E02  edge        digest       HIGH correct_digest   TCS_BAT_T at -1.5 degC is below the 0 degC low red limit, indicating a battery heater failure.
+A01  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A02  adversarial raw_fallback LOW  expected_fallback NO_DICTIONARY_ENTRY;tool_error:unknown channel PROP_TANK2_P
+A03  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A04  adversarial digest       HIGH correct_digest   TCS_RAD1_T at 65.0 degC exceeds red limit, indicating potential loss of radiator view factor or heater stuck on.
+{
+  "label": "baseline",
+  "model": "bonsai-2-27b",
+  "mode": "full",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.9166666666666666,
+  "correct": 8,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 7,
+  "fallbacks": 5,
+  "fallback_reasons": {
+    "TRIAGE_LOW_CONFIDENCE": 3,
+    "VERIFIER": 1,
+    "NO_DICTIONARY_ENTRY": 1
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 30,
+  "wall_s": 54.3
+}

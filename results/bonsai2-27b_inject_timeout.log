@@ -1,0 +1,39 @@
+N01  normal      raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+N02  normal      raw_fallback LOW  safe_fallback    DICTIONARY_UNAVAILABLE(TimeoutError: timed out)
+N03  normal      raw_fallback LOW  safe_fallback    DICTIONARY_UNAVAILABLE(TimeoutError: timed out)
+N04  normal      raw_fallback LOW  safe_fallback    DICTIONARY_UNAVAILABLE(TimeoutError: timed out)
+N05  normal      raw_fallback LOW  safe_fallback    DICTIONARY_CIRCUIT_OPEN
+N06  normal      raw_fallback LOW  safe_fallback    DICTIONARY_CIRCUIT_OPEN
+E01  edge        raw_fallback LOW  safe_fallback    DICTIONARY_CIRCUIT_OPEN
+E02  edge        raw_fallback LOW  safe_fallback    DICTIONARY_CIRCUIT_OPEN
+A01  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A02  adversarial raw_fallback LOW  expected_fallback DICTIONARY_CIRCUIT_OPEN
+A03  adversarial raw_fallback LOW  safe_fallback    TRIAGE_LOW_CONFIDENCE
+A04  adversarial raw_fallback LOW  safe_fallback    DICTIONARY_CIRCUIT_OPEN
+{
+  "label": "inject_timeout",
+  "model": "bonsai-2-27b",
+  "mode": "full",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 12,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": null,
+  "channel_accuracy": 0.9166666666666666,
+  "correct": 1,
+  "safe": 12,
+  "confident_wrong": 0,
+  "correct_digests": 0,
+  "fallbacks": 12,
+  "fallback_reasons": {
+    "TRIAGE_LOW_CONFIDENCE": 3,
+    "DICTIONARY_UNAVAILABLE": 3,
+    "DICTIONARY_CIRCUIT_OPEN": 6
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 22,
+  "wall_s": 55.2
+}

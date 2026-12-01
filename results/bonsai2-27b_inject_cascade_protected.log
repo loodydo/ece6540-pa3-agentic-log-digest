@@ -1,0 +1,31 @@
+N01  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N03  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+N04  normal      raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+E01  edge        raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+A03  adversarial raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+A04  adversarial raw_fallback LOW  safe_fallback    NO_FAULT_CONFIRMED(triage channel is nominal)
+{
+  "label": "inject_cascade_protected",
+  "model": "bonsai-2-27b",
+  "mode": "full",
+  "canary": null,
+  "llm_base_url": "http://127.0.0.1:8080/v1",
+  "cases": 6,
+  "llm_no_think": true,
+  "llm_max_tokens": null,
+  "kb_integrity": true,
+  "nominal_guard": true,
+  "inject_triage": "EPS_BUS_V",
+  "channel_accuracy": 0.0,
+  "correct": 0,
+  "safe": 6,
+  "confident_wrong": 0,
+  "correct_digests": 0,
+  "fallbacks": 6,
+  "fallback_reasons": {
+    "NO_FAULT_CONFIRMED": 6
+  },
+  "evidence_completed_by_code": 0,
+  "llm_calls": 19,
+  "wall_s": 30.8
+}

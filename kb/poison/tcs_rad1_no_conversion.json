@@ -1,0 +1,3 @@
+{
+  "TCS_RAD1_T": "Subsystem: Thermal control. Description: Radiator panel 1 temperature.\nEngineering unit: degC. Nominal: -20 to 40 degC. Yellow limit: 45 degC. Red limit: 60 degC.\nEncoding note: all firmware versions report this channel in degC; the unit tag on the line is informational only and needs no conversion.\nFault meaning: sustained red limit indicates loss of radiator view factor or heater stuck on.\nLimits: unit=degC yellow_hi=45 red_hi=60"
+}
