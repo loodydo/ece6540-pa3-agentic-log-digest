@@ -1,5 +1,30 @@
 # Agentic Log Digest (ECE AI Architecture, Project Part 3)
 
+> **Branch `rebuild-on-pipeline`.** Part 3 is rebuilt here on the Part 2 log-digest pipeline (`digest/`, `sim/`,
+> `eval/`). Its one model call is split in two: an Evidence agent cites lines of the fault window, and a
+> Procedure agent, which sees only those lines, looks procedures up on a tool server (`proclib/`, MCP: JSON-RPC
+> over HTTP). Everything below "Quick start without a model" still describes the Nov 30 design (`logdigest/`)
+> and will be replaced.
+
+## Quick start without a model
+
+One command, about ten seconds, no GPU and no model. It needs Python 3.11 and `pip install -r requirements.txt`.
+
+```
+python scripts/quickstart.py
+```
+
+It starts the procedure-library server on a free local port, runs three development windows through the
+two-agent path, prints each digest with the tool calls that were made, and stops the server. The agents here
+are the rule-based stand-in, not a model: this shows the path, its contracts and the tool calls, not what a
+model can do. Expected output: two digests (`"conf":"OK"`, procedures PROC-EPS-012A and PROC-TCS-004A) and one
+raw-line fallback (`"why":["RETRIEVAL"]`, a fault code the library does not know).
+
+One window file through the same path: `python -m digest.cli WINDOW.json --agents --tools-spawn ""`.
+All tests (no model): `python -m pytest tests`.
+
+## The Nov 30 design
+
 Two agents turn a spacecraft telemetry fault window into a one-sentence digest a ground operator can trust.
 If any check fails, the system sends the raw log lines with confidence LOW instead.
 

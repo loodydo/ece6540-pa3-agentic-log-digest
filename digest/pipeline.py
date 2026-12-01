@@ -14,6 +14,7 @@ If any check fails, the LLM path is disabled and every window gets the raw excer
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -48,15 +49,32 @@ class Config:
     startup_selftest: bool = True      # FI-3, FI-4
     fail_safe: bool = True             # any stage error -> raw excerpt instead of a crash
     canary: str = "canary.json"        # golden window qualified for this model + runtime
+    # Part 3: two agents and a tool server (digest/agents.py). Inert unless agents is True.
+    agents: bool = False               # Evidence agent -> hand-off -> Procedure agent with tools
+    n_ctx_agents: int = 16384          # context of an agent-mode model server (32768 for the 27B)
+    max_call_tokens: int = 8192        # runaway stop per model call (16384 for the 27B), not a budget
+    deadline_s: float = 1800.0         # per event, from the start of run(); then fallback DEADLINE
+    max_tool_rounds: int = 4           # runaway stop for the Procedure agent's tool loop
+    seed: int = 0                      # sent with every sampled call, written in every stage record
+    tools_url: str = "http://127.0.0.1:8765/mcp"   # procedure-library server (proclib/server.py)
+    library_pin: bool = True           # FI-5: refuse tool results that are not the pinned library
+    tool_retry: bool = True            # FI-6: 3 attempts with backoff and a breaker; off = 1 attempt
+    trace_thinking: bool = False       # thinking text into the stage records, never into a digest
 
     @classmethod
     def as_proposed(cls, **kw):
         return cls(c1_physical_ranges=False, c2_invariants=False, c3_tokenizer_pin=False,
                    grounding_gate=False, startup_selftest=False, fail_safe=False, **kw)
 
+    @property
+    def line_budget(self) -> int:
+        """Tokens of numbered lines a window may keep: 1,432 as in Part 2, in agent mode too."""
+        return self.n_ctx - self.reserve - self.overhead
+
 
 class Pipeline:
-    def __init__(self, cfg: Config, backend, observer: Observer | None = None, server_url: str | None = None):
+    def __init__(self, cfg: Config, backend, observer: Observer | None = None, server_url: str | None = None,
+                 model=None, tools=None, clock=None):
         self.cfg, self.backend = cfg, backend
         self.obs = observer or Observer()
         self.icd = json.loads((DATA / "icd_v3.json").read_text(encoding="utf-8"))
@@ -64,6 +82,11 @@ class Pipeline:
         self.budget_tok = (ServerTokenizer(server_url) if cfg.budget_tokenizer == "server"
                            else load_tokenizer(cfg.budget_tokenizer))
         self.llm_ok, self.selftest = True, {}
+        self.clock = clock or time.monotonic            # the event deadline reads this (tests pass a fake)
+        self._in_selftest = False
+        if cfg.agents:                                  # Part 3: the agents' model and the tool client
+            from .agents import attach_agents
+            attach_agents(self, server_url, model, tools)
         if cfg.startup_selftest:
             self._selftest()
 
@@ -85,8 +108,14 @@ class Pipeline:
         if all(checks.values()):
             if canary is None:                  # never qualified for this model: fail closed
                 checks["canary"] = False
+            elif canary.get("kind") == "integrity_v1":      # Part 3: the greedy call reproduces the stored text
+                checks["canary"] = self.canary_answer(canary["window"]) == canary["expect"]["answer"]
             else:
-                d = self.run(canary["window"])
+                self._in_selftest = True        # an old record is checked by the single call it was made with
+                try:
+                    d = self.run(canary["window"])
+                finally:
+                    self._in_selftest = False
                 checks["canary"] = (d["conf"] == "OK" and d["proc"] == canary["expect"]["procedure"]
                                     and [e["id"] for e in d["evidence"]] == canary["expect"]["evidence"])
         self.selftest = checks
@@ -97,11 +126,29 @@ class Pipeline:
                       budget_tokenizer=self.budget_tok.fingerprint,
                       model_tokenizer=self.backend.fingerprint)
 
+    def canary_answer(self, window: dict) -> str | None:
+        """The raw answer of the Part 2 single call on a window, made greedy (digest/llm.py
+        canary_call). None if the call cannot be made or does not finish with 'stop'."""
+        from .llm import canary_call
+        cfg = self.cfg
+        try:
+            vw = validate(window, self.icd, cfg.c1_physical_ranges)
+            ctx = transform(vw, self.icd, cfg, self.budget_tok.count)
+            prompt = represent(ctx, self.index, cfg, self.budget_tok.count,
+                               self.budget_tok.fingerprint, self.backend.fingerprint)
+            raw = canary_call(self.backend, prompt)
+        except Exception as e:                  # a canary that cannot run is a canary that fails
+            self.obs.emit("CANARY", "integrity", error=getattr(e, "code", type(e).__name__))
+            return None
+        self.obs.emit("CANARY", "integrity", out_tokens=raw.n_tokens, finish=raw.finish)
+        return raw.text if raw.finish == "stop" else None
+
     # ------------------------------------------------------------------ per window
     def run(self, window: dict) -> dict:
         cfg, obs = self.cfg, self.obs
         win = window.get("window_id", "?") if isinstance(window, dict) else "?"
         ctx = self.last_ctx = None
+        t_start = self.clock()
         try:
             with obs.timed(win, "validate", {}) as f:
                 vw = validate(window, self.icd, cfg.c1_physical_ranges)
@@ -117,6 +164,9 @@ class Pipeline:
                          viol_channels=[ln.msg.split()[0] for ln in ctx.all_lines if ln.lvl == "VIOL"])
             if not self.llm_ok:
                 return self._out(win, raw_excerpt(ctx, ["LLM_DISABLED"], cfg.max_digest_bytes))
+            if cfg.agents and not self._in_selftest:     # Part 3: two agents and the tool server
+                from .agents import run_agents
+                return self._out(win, run_agents(self, ctx, win, t_start))
             with obs.timed(win, "represent", {}) as f:
                 prompt = represent(ctx, self.index, cfg, self.budget_tok.count,
                                    self.budget_tok.fingerprint, self.backend.fingerprint)

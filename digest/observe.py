@@ -13,10 +13,11 @@ from contextlib import contextmanager
 class Observer:
     def __init__(self, path=None):
         self.records = []
+        self.extra = {}             # fields added to every record (agent mode: the run's seed)
         self._f = open(path, "w", encoding="utf-8") if path else None
 
     def emit(self, win: str, stage: str, **fields):
-        rec = {"win": win, "stage": stage, **fields}
+        rec = {"win": win, "stage": stage, **self.extra, **fields}
         self.records.append(rec)
         if self._f:
             self._f.write(json.dumps(rec, default=str) + "\n")

@@ -30,3 +30,19 @@ FAULTS = {
     "FI3_tokenizer": {"cfg": {"budget_tokenizer": "llama-bpe"}},
     "FI4_runtime": {"backend": "garbage"},
 }
+
+# Part 3, the two-agent path. These act on the procedure-library server, so they are applied by
+# scripts/run_agents_suite.py and never by sim.run_suite (whose table stays Part 2's).
+#   FI5_library       Tool data: the library is edited in place. The server exchanges the title and
+#                     symptoms of two procedures that answer the same FDIR code and still reports
+#                     the qualified library id.                                -> library pin
+#   FI6_tool_timeout  Tool transport: the server answers only every third call. -> retry + breaker
+# "tools" are flags for `python -m proclib.server`; "before" is the Config switch that leaves the
+# fault unmitigated, "after" the hardened value.
+AGENT_FAULTS = {
+    "none": {"tools": "", "before": {}, "after": {}},
+    "FI5_library": {"tools": "--poison sim/poison_dev.json",
+                    "before": {"library_pin": False}, "after": {"library_pin": True}},
+    "FI6_tool_timeout": {"tools": "--answer-every 3",
+                         "before": {"tool_retry": False}, "after": {"tool_retry": True}},
+}

@@ -1,0 +1,133 @@
+"""Start one model's server, run the two-agent path against it, stop the server.
+
+    python scripts/run_agents.py 4b --seeds 1 --windows 0 4 6 8 10 1000 --tools-spawn ""
+    python scripts/run_agents.py 27b --fault FI6_tool_timeout --mode before
+
+27b          the owner's own %LLM_HOME%\\scripts\\start-bonsai2.cmd, unchanged, with
+             "-c 32768 --cache-ram 0" appended: context 32768, one slot, no host prompt cache.
+             Runaway stop 16384 tokens per call.
+2b, 4b, 9b   scripts/start-bonsai2-<size>.cmd: context 16384, runaway stop 8192 tokens per call.
+
+Everything after the size is passed to scripts/run_agents_suite.py, which also starts the
+procedure-library server unless --tools-url is given. The startup self-test uses the Part 2
+canary record of this model if this server passes it, otherwise an integrity record (made on
+first use with `python -m sim.make_canary --integrity`); --canary FILE picks one explicitly.
+
+The model server this script starts is always stopped at the end.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LLM = Path(os.environ.get("LLM_HOME") or Path.home() / "llm")
+LOGS = ROOT / "llama_server_logs"          # git-ignored: server logs carry local paths
+MODELS = {"2b": "Ternary-Bonsai-2-2B-PQ2_0.gguf", "4b": "Ternary-Bonsai-2-4B-PQ2_0.gguf",
+          "9b": "Ternary-Bonsai-2-9B-PQ2_0.gguf", "27b": "Ternary-Bonsai-2-27B-PQ2_0-MTP-dv64k.gguf"}
+
+
+def healthy(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url + "/health", timeout=2) as r:
+            return json.loads(r.read()).get("status") == "ok"
+    except Exception:  # noqa: BLE001
+        return False
+
+
+SELFTEST = ("import json, sys; sys.path.insert(0, '.'); "
+            "from digest.infer import ServerBackend; from digest.pipeline import Config, Pipeline; "
+            "b = ServerBackend(sys.argv[1], model_file=sys.argv[2]); "
+            "p = Pipeline(Config(budget_tokenizer='server', canary=sys.argv[3]), b, server_url=sys.argv[1]); "
+            "print(json.dumps(p.selftest))")
+
+
+def pick_canary(size: str, url: str, gguf: str, env: dict):
+    """The canary record the startup self-test will use on this server. The Part 2 record
+    (data/canary_<size>_pq2_0_gpu.json: evidence ids and procedure of the single call) if this
+    server passes it; otherwise the integrity record (the greedy call's exact text), made here
+    if it does not exist yet. Both self-test results are printed."""
+    now = lambda: time.strftime("%H:%M:%S")  # noqa: E731
+    part2 = f"canary_{size}_pq2_0_gpu.json"
+    if (ROOT / "data" / part2).exists():
+        out = subprocess.run([sys.executable, "-c", SELFTEST, url, gguf, part2], cwd=ROOT, env=env,
+                             capture_output=True, text=True)
+        checks = json.loads(out.stdout.strip().splitlines()[-1]) if out.returncode == 0 and out.stdout.strip() else {}
+        print(f"[{now()}] self-test with the Part 2 canary {part2}: {checks or out.stderr.strip()[-300:]}", flush=True)
+        if checks and all(checks.values()):
+            return part2
+    integrity = f"canary_{size}_integrity.json"
+    if not (ROOT / "data" / integrity).exists():
+        print(f"[{now()}] making {integrity} (the greedy single call on the canary window)", flush=True)
+        if subprocess.call([sys.executable, "-m", "sim.make_canary", "--integrity", "--server", url,
+                            "--model-file", gguf, "--out", integrity], cwd=ROOT, env=env):
+            return None
+    print(f"[{now()}] using the integrity canary {integrity}", flush=True)
+    return integrity
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if len(sys.argv) < 2 or sys.argv[1] not in MODELS:
+        print(__doc__)
+        return 2
+    size, rest = sys.argv[1], sys.argv[2:]
+    port = 8080
+    if "--port" in rest:
+        k = rest.index("--port")
+        port = int(rest[k + 1])
+        del rest[k:k + 2]
+    url = f"http://127.0.0.1:{port}"
+    if healthy(url):
+        print(f"something already answers on {url}; not starting a second server")
+        return 2
+    LOGS.mkdir(exist_ok=True)
+    big = size == "27b"
+    if big:     # the owner's own start script, unchanged; the agent-mode context and no prompt cache are appended
+        script, extra = LLM / "scripts" / "start-bonsai2.cmd", ["-c", "32768", "--cache-ram", "0", "--port", str(port)]
+    else:
+        script, extra = ROOT / "scripts" / f"start-bonsai2-{size}.cmd", ["--port", str(port)]
+    log = open(LOGS / f"agents_{size}_{port}.server.log", "w", encoding="utf-8", errors="replace")
+    print(f"[{time.strftime('%H:%M:%S')}] starting {script.name} {' '.join(extra)}", flush=True)
+    server = subprocess.Popen(["cmd", "/c", str(script), *extra], cwd=LOGS, stdout=log,
+                              stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        t0 = time.time()
+        while time.time() - t0 < 420 and server.poll() is None and not healthy(url):
+            time.sleep(1)
+        if not healthy(url):
+            print("the model server did not come up; see", log.name)
+            return 3
+        print(f"[{time.strftime('%H:%M:%S')}] model server up after {time.time() - t0:.0f} s", flush=True)
+        gguf = str(LLM / "models" / MODELS[size])
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        if "--canary" in rest:
+            k = rest.index("--canary")
+            canary = rest[k + 1]
+            del rest[k:k + 2]
+        else:
+            canary = pick_canary(size, url, gguf, env)
+            if canary is None:
+                return 4
+        cmd = [sys.executable, "scripts/run_agents_suite.py", "--server", url, "--model-file", gguf, "--canary", canary,
+               "--n-ctx-agents", "32768" if big else "16384", "--max-call-tokens", "16384" if big else "8192"]
+        if "--label" not in rest:
+            cmd += ["--label", size]
+        rc = subprocess.call(cmd + rest, cwd=ROOT, env=env)
+        print(f"[{time.strftime('%H:%M:%S')}] run_agents_suite exit code {rc}", flush=True)
+        return rc
+    finally:
+        subprocess.run(["taskkill", "/PID", str(server.pid), "/T", "/F"], capture_output=True)
+        log.close()
+        time.sleep(1)
+        print(f"[{time.strftime('%H:%M:%S')}] model server stopped; port answering: {healthy(url)}", flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
