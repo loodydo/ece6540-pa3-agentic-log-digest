@@ -1,0 +1,14 @@
+{"win":"RUN","stage":"run","seed":1,"design":{"tag":"design-frozen-3","commit":"fc2a70b","pipeline_equals_tag":true},"server_command":null}
+{"win":"CANARY","stage":"validate","seed":1,"ms":7.247,"contract":"window_v1","tlm_in":4634,"log_in":56,"tlm_dropped":{"out_of_physical_range":0},"quarantined":[]}
+{"win":"CANARY","stage":"transform","seed":1,"ms":9.469,"contract":"ctx_v1","lines_total":44,"lines_kept":44,"lines_dropped":0,"trigger_kept":true,"ctx_tokens":1342,"budget":1432,"viol_channels":["EPS_BATT_T"]}
+{"win":"CANARY","stage":"represent","seed":1,"ms":9.063,"contract":"prompt_v1","tokenizer":"tok:c7253d377818","prompt_tokens":1619,"headroom":173,"k":3,"bm25_top":19.355,"bm25_margin":10.125,"prompt_tokens_model":1619}
+{"win":"CANARY","stage":"infer","seed":1,"ms":4.986,"backend":"reference","contract":"rawout_v1","out_tokens":69,"finish":"stop","ms_prompt":0.0,"ms_decode":0.0}
+{"win":"CANARY","stage":"postprocess","seed":1,"ms":0.131,"n_evidence":6,"proc":"PROC-TCS-004A"}
+{"win":"CANARY","stage":"policy","seed":1,"ms":0.128,"gates":{"retrieval":true,"bytes":true,"coverage":true,"grounding":true},"conf":"OK"}
+{"win":"CANARY","stage":"output","seed":1,"contract":"digest_v1","conf":"OK","why":[],"bytes":692}
+{"win":"STARTUP","stage":"selftest","seed":1,"checks":{"tokenizer_pin":true,"runtime_compat":true,"canary":true},"llm_enabled":true,"runtime_build":11699,"build_info":"b11699-emulated","model_file":null,"canary":"canary.json","budget_tokenizer":"tok:c7253d377818","model_tokenizer":"tok:c7253d377818"}
+{"win":"X02","stage":"validate","seed":1,"ms":7.517,"contract":"window_v1","tlm_in":4634,"log_in":102,"tlm_dropped":{"out_of_physical_range":0},"quarantined":[]}
+{"win":"X02","stage":"transform","seed":1,"ms":14.552,"contract":"ctx_v1","lines_total":89,"lines_kept":49,"lines_dropped":40,"trigger_kept":true,"ctx_tokens":1416,"budget":1432,"viol_channels":["EPS_BATT_V"]}
+{"win":"X02","stage":"represent","seed":1,"ms":18.803,"contract":"prompt_v1","tool_calls":[{"name":"search_procedures","arguments":{"query":"02 03 06 10 12s 14 21 24 25 29 33 44s 48 69 74 78 adcs battery card cdh change current cycle detector duty eps eps_batt_i eps_batt_v eps_f012 eps_sa3_i flag htr1 latency lim magnetometer min ms over pay sa saturation sd setpoint string sunlit tcs temperature threshold tlm transient undervoltage viol write x7"},"ok":false,"attempt":1,"ms":18.7,"returned":null,"result":null}],"error":"LIBRARY_ALTERED"}
+{"win":"X02","stage":"budget","seed":1,"pool":7000,"generated":0,"pool_left":7000,"model_calls":0,"forced_calls":0,"gen_tokens_per_s":5.0,"deadline_s":1800.0,"prompt_reserve_tokens":2000,"answer_reserve":200,"procedure_reserve":2500}
+{"win":"X02","stage":"output","seed":1,"contract":"digest_v1","conf":"LOW","why":["LIBRARY_ALTERED"],"bytes":993}

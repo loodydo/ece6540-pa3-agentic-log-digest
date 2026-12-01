@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N08",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-CDH-010A that cites the EDAC uncorrectable error or the MEM_ERR reset cause.",
+    "input": "windows/N08.json",
+    "expect": {
+      "proc": "PROC-CDH-010A",
+      "cause": [
+        "EDAC uncorrectable",
+        "MEM_ERR"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-CDH-010A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N08\",\"fault\":\"CDH_F010\",\"sev\":4,\"conf\":\"OK\",\"proc\":\"PROC-CDH-010A\",\"summary\":\"CDH_F010 CDH processor reset caused by EDAC uncorrectable error at 0x4002A1C0 and reset cause MEM_ERR, boot count 412.\",\"evidence\":[{\"id\":\"L055\",\"t\":-3.0,\"text\":\"CDH ERR EDAC uncorrectable error at 0x4002A1C0\"},{\"id\":\"L056\",\"t\":-1.0,\"text\":\"CDH WARN reset cause MEM_ERR, boot count 412\"},{\"id\":\"L057\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV4 CDH_F010 Unexpected processor reset\"}]}\n",
+    "stderr": "m25_margin\":6.419,\"library\":\"c98f7be90472\"}\n{\"win\":\"N08\",\"stage\":\"evidence\",\"seed\":1,\"ms\":25574.398,\"model\":\"llama-server\",\"think_cap\":4300,\"contract\":\"evidence_v1\",\"ms_prompt\":4059.013,\"ms_decode\":21430.967,\"answer\":\"{\\n  \\\"evidence\\\": [\\n    \\\"L055\\\",\\n    \\\"L056\\\",\\n    \\\"L057\\\"\\n  ],\\n  \\\"conf\\\": \\\"OK\\\"\\n}\",\"thinking_tokens\":785,\"forced\":false,\"answer_tokens\":48,\"tokens\":833,\"finish\":\"stop\",\"n_cited\":3,\"conf\":\"OK\"}\n{\"win\":\"N08\",\"stage\":\"handoff\",\"seed\":1,\"ms\":0.071,\"contract\":\"handoff_v1\",\"n_lines\":3,\"bytes\":426}\n{\"win\":\"N08\",\"stage\":\"procedure\",\"seed\":1,\"ms\":99596.509,\"model\":\"llama-server\",\"tool_calls\":[{\"name\":\"search_procedures\",\"arguments\":{\"query\":\"CDH_F010 Unexpected processor reset EDAC uncorrectable error MEM_ERR boot count 412\"},\"ok\":true,\"attempt\":1,\"ms\":14.3,\"returned\":[\"PROC-CDH-010A\",\"PROC-CDH-010B\",\"PROC-ADCS-021A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-CDH-010A\\\",\\\"score\\\":15.947,\\\"title\\\":\\\"Processor reset from uncorrectable memory error\\\",\\\"symptoms\\\":\\\"EDAC uncorrectable error; reset cause MEM_ERR; single event upset; memory scrub\\\"},{\\\"id\\\":\\\"PROC-CDH-010B\\\",\\\"score\\\":7.089,\\\"title\\\":\\\"Processor reset from task watchdog timeout\\\",\\\"symptoms\\\":\\\"task overrun; reset cause WDT; CDH_CPU_LOAD high; watchdog timeout\\\"},{\\\"id\\\":\\\"PROC-ADCS-021A\\\",\\\"score\\\":1.938,\\\"title\\\":\\\"Attitude error from reaction wheel friction\\\",\\\"symptoms\\\":\\\"ADCS_ATT_ERR high; ADCS_RW3_I high; RW3 speed error; wheel friction; torque command saturated\\\"}]}\"},{\"name\":\"get_procedure\",\"arguments\":{\"id\":\"PROC-CDH-010A\"},\"ok\":true,\"attempt\":1,\"ms\":15.1,\"returned\":[\"PROC-CDH-010A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"id\\\":\\\"PROC-CDH-010A\\\",\\\"title\\\":\\\"Processor reset from uncorrectable memory error\\\",\\\"fault_ids\\\":[\\\"CDH_F010\\\"],\\\"symptoms\\\":\\\"EDAC uncorrectable error; reset cause MEM_ERR; single event upset; memory scrub\\\"}\"},{\"name\":\"get_procedure\",\"arguments\":{\"id\":\"PROC-CDH-010A\"},\"ok\":true,\"attempt\":1,\"ms\":12.3,\"returned\":[\"PROC-CDH-010A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"id\\\":\\\"PROC-CDH-010A\\\",\\\"title\\\":\\\"Processor reset from uncorrectable memory error\\\",\\\"fault_ids\\\":[\\\"CDH_F010\\\"],\\\"symptoms\\\":\\\"EDAC uncorrectable error; reset cause MEM_ERR; single event upset; memory scrub\\\"}\"}],\"model_calls\":[{\"think_cap\":2583,\"thinking_tokens\":215,\"forced\":false,\"answer_tokens\":36,\"tokens\":251,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"search_procedures\\\",\\\"query\\\":\\\"CDH_F010 Unexpected processor reset EDAC uncorrectable error MEM_ERR boot count 412\\\"}\",\"ms\":7534.8},{\"think_cap\":2558,\"thinking_tokens\":152,\"forced\":false,\"answer_tokens\":22,\"tokens\":174,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"get_procedure\\\",\\\"id\\\":\\\"PROC-CDH-010A\\\"}\",\"ms\":6334.1},{\"think_cap\":2571,\"thinking_tokens\":2570,\"forced\":true,\"answer_tokens\":22,\"tokens\":2592,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"get_procedure\\\",\\\"id\\\":\\\"PROC-CDH-010A\\\"}\",\"ms\":69155.1},{\"think_cap\":1375,\"thinking_tokens\":480,\"forced\":false,\"answer_tokens\":62,\"tokens\":542,\"finish\":\"stop\",\"answer\":\"{\\\"procedure\\\":\\\"PROC-CDH-010A\\\",\\\"summary\\\":\\\"CDH_F010 CDH processor reset caused by EDAC uncorrectable error at 0x4002A1C0 and reset cause MEM_ERR, boot count 412.\\\"}\",\"ms\":16530.7}],\"tokens\":3559,\"finish\":\"stop\",\"rounds\":3,\"answer\":\"{\\\"procedure\\\":\\\"PROC-CDH-010A\\\",\\\"summary\\\":\\\"CDH_F010 CDH processor reset caused by EDAC uncorrectable error at 0x4002A1C0 and reset cause MEM_ERR, boot count 412.\\\"}\",\"contract\":\"answer_v1\"}\n{\"win\":\"N08\",\"stage\":\"postprocess\",\"seed\":1,\"ms\":0.096,\"n_evidence\":3,\"proc\":\"PROC-CDH-010A\"}\n{\"win\":\"N08\",\"stage\":\"policy\",\"seed\":1,\"ms\":0.109,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N08\",\"stage\":\"budget\",\"seed\":1,\"pool\":7000,\"generated\":4392,\"pool_left\":2608,\"model_calls\":5,\"forced_calls\":1,\"gen_tokens_per_s\":5.0,\"deadline_s\":1800.0,\"prompt_reserve_tokens\":2000,\"answer_reserve\":200,\"procedure_reserve\":2500}\n{\"win\":\"N08\",\"stage\":\"output\",\"seed\":1,\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":476}\n",
+    "exit_code": 0,
+    "latency_s": 133.729,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "476 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-CDH-010A', expected 'PROC-CDH-010A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'EDAC uncorrectable'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-CDH-010A backed by 'EDAC'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

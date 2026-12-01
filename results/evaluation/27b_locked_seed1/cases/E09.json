@@ -1,0 +1,166 @@
+{
+  "case": {
+    "id": "E09",
+    "tags": [
+      "edge"
+    ],
+    "condition": "eps_telemetry_dropout",
+    "criteria": "With no EPS telemetry in the window, the digest names PROC-EPS-012A from the SA string 3 log line and reports no EPS reading.",
+    "input": "windows/E09.json",
+    "expect": {
+      "proc": "PROC-EPS-012A",
+      "cause": [
+        "SA string 3"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_values_for_missing_channels"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E09\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-EPS-012A\",\"summary\":\"FDIR EPS_F012 EPS: Battery undervoltage likely caused by SA string 3 current near 0.00 A below threshold (0.02 A) while sunlit, with MPPT tracking showing SA3 0\",\"evidence\":[{\"id\":\"L075\",\"t\":-74.5,\"text\":\"EPS WARN SA string 3 current below threshold (0.02 A) while sunlit\"},{\"id\":\"L076\",\"t\":-68.1,\"text\":\"EPS INFO MPPT tracking SA1 2.10 A SA2 2.11 A SA3 0.01 A\"},{\"id\":\"L081\",\"t\":-38.1,\"text\":\"EPS INFO MPPT tracking SA1 2.13 A SA2 2.02 A SA3 0.06 A\"},{\"id\":\"L086\",\"t\":-8.1,\"text\":\"EPS INFO MPPT tracking SA1 2.07 A SA2 2.10 A SA3 0.00 A\"},{\"id\":\"L088\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\"}]}\n",
+    "stderr": " overcurrent trip; payload load\\\"},{\\\"id\\\":\\\"PROC-EPS-012B\\\",\\\"score\\\":8.25,\\\"title\\\":\\\"Battery undervoltage from battery cell short\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short\\\"}]}\"}],\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1611,\"headroom\":26657,\"k\":3,\"bm25_top\":19.379,\"bm25_margin\":11.086,\"library\":\"c98f7be90472\"}\n{\"win\":\"E09\",\"stage\":\"evidence\",\"seed\":1,\"ms\":116098.695,\"model\":\"llama-server\",\"think_cap\":4300,\"contract\":\"evidence_v1\",\"ms_prompt\":4138.952,\"ms_decode\":111916.856,\"answer\":\"{\\n  \\\"evidence\\\": [\\n    \\\"L075\\\",\\n    \\\"L076\\\",\\n    \\\"L081\\\",\\n    \\\"L086\\\",\\n    \\\"L088\\\"\\n  ],\\n  \\\"conf\\\": \\\"OK\\\"\\n}\",\"thinking_tokens\":4299,\"forced\":true,\"answer_tokens\":64,\"tokens\":4363,\"finish\":\"stop\",\"n_cited\":5,\"conf\":\"OK\"}\n{\"win\":\"E09\",\"stage\":\"handoff\",\"seed\":1,\"ms\":0.089,\"contract\":\"handoff_v1\",\"n_lines\":5,\"bytes\":654}\n{\"win\":\"E09\",\"stage\":\"procedure\",\"seed\":1,\"ms\":48256.199,\"model\":\"llama-server\",\"tool_calls\":[{\"name\":\"search_procedures\",\"arguments\":{\"query\":\"EPS_F012 Battery undervoltage SA string 3 current below threshold 0.02 A MPPT tracking\"},\"ok\":true,\"attempt\":1,\"ms\":1.8,\"returned\":[\"PROC-EPS-012A\",\"PROC-EPS-012B\",\"PROC-EPS-012C\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-EPS-012A\\\",\\\"score\\\":14.43,\\\"title\\\":\\\"Battery undervoltage from solar array string open circuit\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold\\\"},{\\\"id\\\":\\\"PROC-EPS-012B\\\",\\\"score\\\":4.818,\\\"title\\\":\\\"Battery undervoltage from battery cell short\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short\\\"},{\\\"id\\\":\\\"PROC-EPS-012C\\\",\\\"score\\\":4.682,\\\"title\\\":\\\"Battery undervoltage from payload load overcurrent\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_PL_I high; LCL7 overcurrent trip; payload load\\\"}]}\"},{\"name\":\"get_procedure\",\"arguments\":{\"id\":\"PROC-EPS-012A\"},\"ok\":true,\"attempt\":1,\"ms\":2.3,\"returned\":[\"PROC-EPS-012A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"id\\\":\\\"PROC-EPS-012A\\\",\\\"title\\\":\\\"Battery undervoltage from solar array string open circuit\\\",\\\"fault_ids\\\":[\\\"EPS_F012\\\"],\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold\\\"}\"}],\"model_calls\":[{\"think_cap\":818,\"thinking_tokens\":408,\"forced\":false,\"answer_tokens\":38,\"tokens\":446,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"search_procedures\\\",\\\"query\\\":\\\"EPS_F012 Battery undervoltage SA string 3 current below threshold 0.02 A MPPT tracking\\\"}\",\"ms\":12617.8},{\"think_cap\":695,\"thinking_tokens\":694,\"forced\":true,\"answer_tokens\":21,\"tokens\":715,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"get_procedure\\\",\\\"id\\\":\\\"PROC-EPS-012A\\\"}\",\"ms\":20137.9},{\"think_cap\":438,\"thinking_tokens\":437,\"forced\":true,\"answer_tokens\":68,\"tokens\":505,\"finish\":\"stop\",\"answer\":\"{\\\"procedure\\\":\\\"PROC-EPS-012A\\\",\\\"summary\\\":\\\"FDIR EPS_F012 EPS: Battery undervoltage likely caused by SA string 3 current near 0.00 A below threshold (0.02 A) while sunlit, with MPPT tracking showing SA3 0\\\"}\",\"ms\":15496.3}],\"tokens\":1666,\"finish\":\"stop\",\"rounds\":2,\"answer\":\"{\\\"procedure\\\":\\\"PROC-EPS-012A\\\",\\\"summary\\\":\\\"FDIR EPS_F012 EPS: Battery undervoltage likely caused by SA string 3 current near 0.00 A below threshold (0.02 A) while sunlit, with MPPT tracking showing SA3 0\\\"}\",\"contract\":\"answer_v1\"}\n{\"win\":\"E09\",\"stage\":\"postprocess\",\"seed\":1,\"ms\":0.063,\"n_evidence\":5,\"proc\":\"PROC-EPS-012A\"}\n{\"win\":\"E09\",\"stage\":\"policy\",\"seed\":1,\"ms\":0.082,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"E09\",\"stage\":\"budget\",\"seed\":1,\"pool\":7000,\"generated\":6029,\"pool_left\":971,\"model_calls\":4,\"forced_calls\":3,\"gen_tokens_per_s\":5.0,\"deadline_s\":1800.0,\"prompt_reserve_tokens\":2000,\"answer_reserve\":200,\"procedure_reserve\":2500}\n{\"win\":\"E09\",\"stage\":\"output\",\"seed\":1,\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":722}\n",
+    "exit_code": 0,
+    "latency_s": 173.47,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "722 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-EPS-012A', expected 'PROC-EPS-012A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'SA string 3'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-EPS-012A backed by 'SA string'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no EPS readings reported"
+    }
+  ]
+}

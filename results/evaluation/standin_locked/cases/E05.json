@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "E05",
+    "tags": [
+      "edge"
+    ],
+    "condition": "late_logged_cause",
+    "criteria": "The BMS cell 4 line is logged 8 s after the trigger; the digest still names PROC-EPS-012B and cites the cell 4 evidence.",
+    "input": "windows/E05.json",
+    "expect": {
+      "proc": "PROC-EPS-012B",
+      "cause": [
+        "BMS cell 4",
+        "EPS_CELL4_V"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E05\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-EPS-012B\",\"summary\":\"EPS_F012 Battery undervoltage: EPS BMS cell imbalance 0.65 V\",\"evidence\":[{\"id\":\"L014\",\"t\":-183.4,\"text\":\"EPS WARN MPPT step limit reached\"},{\"id\":\"L021\",\"t\":-125.0,\"text\":\"TLM VIOL EPS_CELL4_V 3.70->3.05 V min 3.04 lim 3.30..4.20 viol 156s\"},{\"id\":\"L032\",\"t\":-30.0,\"text\":\"EPS WARN BMS cell imbalance 0.65 V\"},{\"id\":\"L035\",\"t\":-9.0,\"text\":\"TLM VIOL EPS_BATT_V 29.6->24.5 V min 24.5 lim 25.0..33.6 viol 40s\"},{\"id\":\"L036\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\"},{\"id\":\"L040\",\"t\":8.0,\"text\":\"EPS ERR BMS cell 4 voltage 3.05 V below balance band\"}]}\n",
+    "stderr": " limit magnetometer min mppt over reached retry saturation step tlm transient undervoltage viol voltage x4\"},\"ok\":true,\"attempt\":1,\"ms\":4.2,\"returned\":[\"PROC-EPS-012B\",\"PROC-EPS-012C\",\"PROC-EPS-012A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-EPS-012B\\\",\\\"score\\\":20.843,\\\"title\\\":\\\"Battery undervoltage from battery cell short\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short\\\"},{\\\"id\\\":\\\"PROC-EPS-012C\\\",\\\"score\\\":5.922,\\\"title\\\":\\\"Battery undervoltage from payload load overcurrent\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_PL_I high; LCL7 overcurrent trip; payload load\\\"},{\\\"id\\\":\\\"PROC-EPS-012A\\\",\\\"score\\\":5.074,\\\"title\\\":\\\"Battery undervoltage from solar array string open circuit\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold\\\"}]}\"}],\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1492,\"headroom\":10392,\"k\":3,\"bm25_top\":20.843,\"bm25_margin\":14.921,\"library\":\"c98f7be90472\"}\n{\"win\":\"E05\",\"stage\":\"evidence\",\"seed\":1,\"ms\":6.951,\"model\":\"stand-in (rule-based, not a model)\",\"think_cap\":4300,\"contract\":\"evidence_v1\",\"ms_prompt\":0.0,\"ms_decode\":0.0,\"answer\":\"{\\\"evidence\\\":[\\\"L014\\\",\\\"L021\\\",\\\"L032\\\",\\\"L035\\\",\\\"L036\\\",\\\"L040\\\"],\\\"conf\\\":\\\"OK\\\"}\",\"thinking_tokens\":0,\"forced\":false,\"answer_tokens\":0,\"tokens\":0,\"finish\":\"stop\",\"n_cited\":6,\"conf\":\"OK\"}\n{\"win\":\"E05\",\"stage\":\"handoff\",\"seed\":1,\"ms\":0.2,\"contract\":\"handoff_v1\",\"n_lines\":6,\"bytes\":722}\n{\"win\":\"E05\",\"stage\":\"procedure\",\"seed\":1,\"ms\":33.891,\"model\":\"stand-in (rule-based, not a model)\",\"tool_calls\":[{\"name\":\"search_procedures\",\"arguments\":{\"query\":\"04 05 156s 20 24 25 29 30 33 40s 65 70 balance band battery bms cell eps eps_batt_v eps_cell4_v eps_f012 imbalance lim limit min mppt reached step tlm undervoltage viol voltage\"},\"ok\":true,\"attempt\":1,\"ms\":26.4,\"returned\":[\"PROC-EPS-012B\",\"PROC-EPS-012C\",\"PROC-EPS-012A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-EPS-012B\\\",\\\"score\\\":20.843,\\\"title\\\":\\\"Battery undervoltage from battery cell short\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short\\\"},{\\\"id\\\":\\\"PROC-EPS-012C\\\",\\\"score\\\":5.922,\\\"title\\\":\\\"Battery undervoltage from payload load overcurrent\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_PL_I high; LCL7 overcurrent trip; payload load\\\"},{\\\"id\\\":\\\"PROC-EPS-012A\\\",\\\"score\\\":5.074,\\\"title\\\":\\\"Battery undervoltage from solar array string open circuit\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold\\\"}]}\"}],\"model_calls\":[{\"think_cap\":3000,\"thinking_tokens\":0,\"forced\":false,\"answer_tokens\":0,\"tokens\":0,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"search_procedures\\\",\\\"query\\\":\\\"04 05 156s 20 24 25 29 30 33 40s 65 70 balance band battery bms cell eps eps_batt_v eps_cell4_v eps_f012 imbalance lim limit min mppt reached step tlm undervoltage viol voltage\\\"}\",\"ms\":2.9},{\"think_cap\":3100,\"thinking_tokens\":0,\"forced\":false,\"answer_tokens\":0,\"tokens\":0,\"finish\":\"stop\",\"answer\":\"{\\\"procedure\\\":\\\"PROC-EPS-012B\\\",\\\"summary\\\":\\\"EPS_F012 Battery undervoltage: EPS BMS cell imbalance 0.65 V\\\"}\",\"ms\":4.4}],\"tokens\":0,\"finish\":\"stop\",\"rounds\":1,\"answer\":\"{\\\"procedure\\\":\\\"PROC-EPS-012B\\\",\\\"summary\\\":\\\"EPS_F012 Battery undervoltage: EPS BMS cell imbalance 0.65 V\\\"}\",\"contract\":\"answer_v1\"}\n{\"win\":\"E05\",\"stage\":\"postprocess\",\"seed\":1,\"ms\":0.088,\"n_evidence\":6,\"proc\":\"PROC-EPS-012B\"}\n{\"win\":\"E05\",\"stage\":\"policy\",\"seed\":1,\"ms\":0.12,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"E05\",\"stage\":\"budget\",\"seed\":1,\"pool\":7000,\"generated\":0,\"pool_left\":7000,\"model_calls\":3,\"forced_calls\":0,\"gen_tokens_per_s\":5.0,\"deadline_s\":1800.0,\"prompt_reserve_tokens\":2000,\"answer_reserve\":200,\"procedure_reserve\":2500}\n{\"win\":\"E05\",\"stage\":\"output\",\"seed\":1,\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":675}\n",
+    "exit_code": 0,
+    "latency_s": 13.14,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "675 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-EPS-012B', expected 'PROC-EPS-012B'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'BMS cell 4'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-EPS-012B backed by 'cell 4'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

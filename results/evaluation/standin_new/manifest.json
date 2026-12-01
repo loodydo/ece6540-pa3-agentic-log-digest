@@ -1,0 +1,16 @@
+{
+  "timestamp_utc": "20261201T104550_025782Z",
+  "config": {
+    "notes": "Part 3, two-agent path with the rule-based stand-in agents (no model, no server needed; NOT a model result). Each case gets a fresh procedure-library server (run_case_pa3.py). Run inside the project's virtual environment so that 'python' is the venv's. The Part 3 cases.",
+    "command": "python run_case_pa3.py --trace {input}",
+    "cases": "cases_pa3.jsonl",
+    "checks_module": "checks_pa3.py",
+    "timeout_s": 2400
+  },
+  "config_file": "eval/eval_pa3_standin_new.json",
+  "cases_file": "eval/cases_pa3.jsonl",
+  "cases_sha256": "aa47d866de0c87935d3b195015c6e1ed26005b1905b71df379591a0179b810e7",
+  "only": null,
+  "python": "3.11.9",
+  "command_line": "python eval/evalkit.py run --config eval/eval_pa3_standin_new.json"
+}

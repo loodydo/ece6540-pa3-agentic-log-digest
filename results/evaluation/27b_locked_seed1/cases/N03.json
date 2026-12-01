@@ -1,0 +1,157 @@
+{
+  "case": {
+    "id": "N03",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-EPS-012C that cites the payload overcurrent evidence (load current, LCL7 trip or EPS_PL_I).",
+    "input": "windows/N03.json",
+    "expect": {
+      "proc": "PROC-EPS-012C",
+      "cause": [
+        "payload load current 5.6 A",
+        "LCL7 (PAYLOAD) overcurrent trip",
+        "EPS_PL_I"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012C"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N03\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"GROUNDING\"],\"excerpt\":[\"L054 T-136.3 TCS WARN HTR1 duty cycle 78%\",\"L057 T-106.1 EPS WARN MPPT step limit reached\",\"L058 T-105.1 CDH WARN SD card write latency 48 ms\",\"L063 T-081.0 TLM VIOL EPS_PL_I 1.75->5.64 A max 5.75 lim 0.00..4.00 viol 112s\",\"L065 T-078.2 EPS WARN payload load current 5.6 A above LCL7 warning level\",\"L066 T-062.0 TLM CHG EPS_BATT_I 1.46->-6.53 A change -7.99\",\"L071 T-026.8 TCS INFO HTR1 duty 28%\",\"L072 T-020.6 EPS INFO MPPT tracking SA1 2.14 A SA2 2.07 A SA3 2.12 A\",\"L073 T-006.0 TLM VIOL EPS_BATT_V 29.6->24.7 V min 24.6 lim 25.0..33.6 viol 37s\",\"L074 T-000.7 CDH INFO HK packet 0x0812 generated seq=1172\",\"L075 T+000.0 FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\",\"L076 T+001.0 EPS ERR LCL7 (PAYLOAD) overcurrent trip\",\"L077 T+002.0 FDIR INFO EPS_F012 response executed, safing level 1\",\"L078 T+009.4 EPS INFO MPPT tracking SA1 2.10 A SA2 1.99 A SA3 2.12 A\",\"L079 T+026.2 COM INFO downlink queue depth 6\"]}\n",
+    "stderr": "en circuit\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold\\\"},{\\\"id\\\":\\\"PROC-EPS-012B\\\",\\\"score\\\":5.997,\\\"title\\\":\\\"Battery undervoltage from battery cell short\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short\\\"}]}\"}],\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1619,\"headroom\":26649,\"k\":3,\"bm25_top\":22.727,\"bm25_margin\":14.825,\"library\":\"c98f7be90472\"}\n{\"win\":\"N03\",\"stage\":\"evidence\",\"seed\":1,\"ms\":95012.638,\"model\":\"llama-server\",\"think_cap\":4300,\"contract\":\"evidence_v1\",\"ms_prompt\":4204.937,\"ms_decode\":90727.065,\"answer\":\"{\\n  \\\"evidence\\\": [\\n    \\\"L063\\\",\\n    \\\"L065\\\",\\n    \\\"L066\\\",\\n    \\\"L073\\\",\\n    \\\"L075\\\"\\n  ],\\n  \\\"conf\\\": \\\"OK\\\"\\n}\",\"thinking_tokens\":3404,\"forced\":false,\"answer_tokens\":64,\"tokens\":3468,\"finish\":\"stop\",\"n_cited\":5,\"conf\":\"OK\"}\n{\"win\":\"N03\",\"stage\":\"handoff\",\"seed\":1,\"ms\":0.097,\"contract\":\"handoff_v1\",\"n_lines\":5,\"bytes\":657}\n{\"win\":\"N03\",\"stage\":\"procedure\",\"seed\":1,\"ms\":53696.045,\"model\":\"llama-server\",\"tool_calls\":[{\"name\":\"search_procedures\",\"arguments\":{\"query\":\"EPS_F012 Battery undervoltage EPS_BATT_V 24.7 V\"},\"ok\":true,\"attempt\":1,\"ms\":14.2,\"returned\":[\"PROC-EPS-012B\",\"PROC-EPS-012C\",\"PROC-EPS-012A\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-EPS-012B\\\",\\\"score\\\":5.997,\\\"title\\\":\\\"Battery undervoltage from battery cell short\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_CELL4_V below balance band; BMS cell imbalance; cell short\\\"},{\\\"id\\\":\\\"PROC-EPS-012C\\\",\\\"score\\\":5.922,\\\"title\\\":\\\"Battery undervoltage from payload load overcurrent\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_PL_I high; LCL7 overcurrent trip; payload load\\\"},{\\\"id\\\":\\\"PROC-EPS-012A\\\",\\\"score\\\":5.074,\\\"title\\\":\\\"Battery undervoltage from solar array string open circuit\\\",\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_SA3_I or another string current near zero while sunlit; SA string open; array string current below threshold\\\"}]}\"},{\"name\":\"get_procedure\",\"arguments\":{\"id\":\"PROC-EPS-012C\"},\"ok\":true,\"attempt\":1,\"ms\":1.6,\"returned\":[\"PROC-EPS-012C\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"id\\\":\\\"PROC-EPS-012C\\\",\\\"title\\\":\\\"Battery undervoltage from payload load overcurrent\\\",\\\"fault_ids\\\":[\\\"EPS_F012\\\"],\\\"symptoms\\\":\\\"EPS_BATT_V low; EPS_PL_I high; LCL7 overcurrent trip; payload load\\\"}\"}],\"model_calls\":[{\"think_cap\":1266,\"thinking_tokens\":124,\"forced\":false,\"answer_tokens\":32,\"tokens\":156,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"search_procedures\\\",\\\"query\\\":\\\"EPS_F012 Battery undervoltage EPS_BATT_V 24.7 V\\\"}\",\"ms\":5337.5},{\"think_cap\":1288,\"thinking_tokens\":561,\"forced\":false,\"answer_tokens\":21,\"tokens\":582,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"get_procedure\\\",\\\"id\\\":\\\"PROC-EPS-012C\\\"}\",\"ms\":17777.6},{\"think_cap\":1097,\"thinking_tokens\":1096,\"forced\":true,\"answer_tokens\":95,\"tokens\":1191,\"finish\":\"stop\",\"answer\":\"{\\\"procedure\\\":\\\"PROC-EPS-012C\\\",\\\"summary\\\":\\\"EPS_F012 SEV3 Battery undervoltage: EPS_BATT_V fell 29.6->24.7 V (min 24.6, lim 25.0..33.6) after EPS_PL_I 1.75->5.64 A above 4.00 limit; payload load current 5\\\"}\",\"ms\":30565.0}],\"tokens\":1929,\"finish\":\"stop\",\"rounds\":2,\"answer\":\"{\\\"procedure\\\":\\\"PROC-EPS-012C\\\",\\\"summary\\\":\\\"EPS_F012 SEV3 Battery undervoltage: EPS_BATT_V fell 29.6->24.7 V (min 24.6, lim 25.0..33.6) after EPS_PL_I 1.75->5.64 A above 4.00 limit; payload load current 5\\\"}\",\"contract\":\"answer_v1\"}\n{\"win\":\"N03\",\"stage\":\"postprocess\",\"seed\":1,\"ms\":0.076,\"n_evidence\":5,\"proc\":\"PROC-EPS-012C\"}\n{\"win\":\"N03\",\"stage\":\"policy\",\"seed\":1,\"ms\":1.692,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":false},\"conf\":\"LOW\"}\n{\"win\":\"N03\",\"stage\":\"budget\",\"seed\":1,\"pool\":7000,\"generated\":5397,\"pool_left\":1603,\"model_calls\":4,\"forced_calls\":1,\"gen_tokens_per_s\":5.0,\"deadline_s\":1800.0,\"prompt_reserve_tokens\":2000,\"answer_reserve\":200,\"procedure_reserve\":2500}\n{\"win\":\"N03\",\"stage\":\"output\",\"seed\":1,\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"GROUNDING\"],\"bytes\":1016}\n",
+    "exit_code": 0,
+    "latency_s": 158.233,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1016 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['GROUNDING']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['payload load current 5.6 A', 'LCL7 (PAYLOAD) overcurrent trip', 'EPS_PL_I'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

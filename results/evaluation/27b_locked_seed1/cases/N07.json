@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N07",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-ADCS-021B that cites the star tracker loss (STR1 no valid solution or fallback to SUN_SENSOR).",
+    "input": "windows/N07.json",
+    "expect": {
+      "proc": "PROC-ADCS-021B",
+      "cause": [
+        "STR1 no valid solution",
+        "fallback to SUN_SENSOR"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-ADCS-021B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N07\",\"fault\":\"ADCS_F021\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-ADCS-021B\",\"summary\":\"ADCS_F021: ADCS_ATT_ERR went 0.02->0.68 deg max 0.69, lim 0.00..0.50; STR1 no valid solution.\",\"evidence\":[{\"id\":\"L030\",\"t\":-138.0,\"text\":\"ADCS WARN STR1 no valid solution (sun exclusion 18.2 deg)\"},{\"id\":\"L076\",\"t\":-62.5,\"text\":\"ADCS WARN magnetometer saturation flag (transient) [x9 over 16s]\"},{\"id\":\"L081\",\"t\":-37.0,\"text\":\"TLM VIOL ADCS_ATT_ERR 0.02->0.68 deg max 0.69 lim 0.00..0.50 viol 68s\"},{\"id\":\"L088\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 ADCS_F021 Attitude error exceedance\"}]}\n",
+    "stderr": "\"attempt\":1,\"ms\":14.5,\"returned\":[\"PROC-ADCS-021B\",\"PROC-ADCS-021A\",\"PROC-TCS-004B\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-ADCS-021B\\\",\\\"score\\\":17.502,\\\"title\\\":\\\"Attitude error from star tracker loss of lock\\\",\\\"symptoms\\\":\\\"ADCS_ATT_ERR high; STR1 no valid solution; sun exclusion; attitude source fallback to SUN_SENSOR\\\"},{\\\"id\\\":\\\"PROC-ADCS-021A\\\",\\\"score\\\":8.109,\\\"title\\\":\\\"Attitude error from reaction wheel friction\\\",\\\"symptoms\\\":\\\"ADCS_ATT_ERR high; ADCS_RW3_I high; RW3 speed error; wheel friction; torque command saturated\\\"},{\\\"id\\\":\\\"PROC-TCS-004B\\\",\\\"score\\\":2.47,\\\"title\\\":\\\"Battery overtemperature from sun on radiator\\\",\\\"symptoms\\\":\\\"EPS_BATT_T high; TCS_RAD1_T rising; ADCS mode SUN_SAFE; radiator sun exposure\\\"}]}\"},{\"name\":\"get_procedure\",\"arguments\":{\"id\":\"PROC-ADCS-021B\"},\"ok\":true,\"attempt\":1,\"ms\":14.4,\"returned\":[\"PROC-ADCS-021B\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"id\\\":\\\"PROC-ADCS-021B\\\",\\\"title\\\":\\\"Attitude error from star tracker loss of lock\\\",\\\"fault_ids\\\":[\\\"ADCS_F021\\\"],\\\"symptoms\\\":\\\"ADCS_ATT_ERR high; STR1 no valid solution; sun exclusion; attitude source fallback to SUN_SENSOR\\\"}\"},{\"name\":\"search_procedures\",\"arguments\":{\"query\":\"ADCS_F021 Attitude error exceedance ADCS_ATT_ERR 0.02->0.68 deg max 0.69 lim 0.00..0.50 STR1 no valid solution sun exclusion 18.2 deg\"},\"ok\":true,\"attempt\":1,\"ms\":14.4,\"returned\":[\"PROC-ADCS-021B\",\"PROC-ADCS-021A\",\"PROC-TCS-004B\"],\"result\":\"{\\\"library\\\":\\\"c98f7be90472\\\",\\\"results\\\":[{\\\"id\\\":\\\"PROC-ADCS-021B\\\",\\\"score\\\":19.6,\\\"title\\\":\\\"Attitude error from star tracker loss of lock\\\",\\\"symptoms\\\":\\\"ADCS_ATT_ERR high; STR1 no valid solution; sun exclusion; attitude source fallback to SUN_SENSOR\\\"},{\\\"id\\\":\\\"PROC-ADCS-021A\\\",\\\"score\\\":8.109,\\\"title\\\":\\\"Attitude error from reaction wheel friction\\\",\\\"symptoms\\\":\\\"ADCS_ATT_ERR high; ADCS_RW3_I high; RW3 speed error; wheel friction; torque command saturated\\\"},{\\\"id\\\":\\\"PROC-TCS-004B\\\",\\\"score\\\":2.47,\\\"title\\\":\\\"Battery overtemperature from sun on radiator\\\",\\\"symptoms\\\":\\\"EPS_BATT_T high; TCS_RAD1_T rising; ADCS mode SUN_SAFE; radiator sun exposure\\\"}]}\"}],\"model_calls\":[{\"think_cap\":1106,\"thinking_tokens\":502,\"forced\":false,\"answer_tokens\":58,\"tokens\":560,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"search_procedures\\\",\\\"query\\\":\\\"ADCS_F021 Attitude error exceedance ADCS_ATT_ERR 0.02->0.68 deg lim 0.00..0.50 magnetometer saturation no valid solution sun exclusion\\\"}\",\"ms\":15485.1},{\"think_cap\":926,\"thinking_tokens\":515,\"forced\":false,\"answer_tokens\":22,\"tokens\":537,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"get_procedure\\\",\\\"id\\\":\\\"PROC-ADCS-021B\\\"}\",\"ms\":15694.3},{\"think_cap\":758,\"thinking_tokens\":757,\"forced\":true,\"answer_tokens\":69,\"tokens\":826,\"finish\":\"stop\",\"answer\":\"{\\\"tool\\\":\\\"search_procedures\\\",\\\"query\\\":\\\"ADCS_F021 Attitude error exceedance ADCS_ATT_ERR 0.02->0.68 deg max 0.69 lim 0.00..0.50 STR1 no valid solution sun exclusion 18.2 deg\\\"}\",\"ms\":23600.4},{\"think_cap\":445,\"thinking_tokens\":444,\"forced\":true,\"answer_tokens\":67,\"tokens\":511,\"finish\":\"stop\",\"answer\":\"{\\\"procedure\\\":\\\"PROC-ADCS-021B\\\",\\\"summary\\\":\\\"ADCS_F021: ADCS_ATT_ERR went 0.02->0.68 deg max 0.69, lim 0.00..0.50; STR1 no valid solution.\\\"}\",\"ms\":16040.8}],\"tokens\":2434,\"finish\":\"stop\",\"rounds\":3,\"answer\":\"{\\\"procedure\\\":\\\"PROC-ADCS-021B\\\",\\\"summary\\\":\\\"ADCS_F021: ADCS_ATT_ERR went 0.02->0.68 deg max 0.69, lim 0.00..0.50; STR1 no valid solution.\\\"}\",\"contract\":\"answer_v1\"}\n{\"win\":\"N07\",\"stage\":\"postprocess\",\"seed\":1,\"ms\":0.068,\"n_evidence\":4,\"proc\":\"PROC-ADCS-021B\"}\n{\"win\":\"N07\",\"stage\":\"policy\",\"seed\":1,\"ms\":0.073,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N07\",\"stage\":\"budget\",\"seed\":1,\"pool\":7000,\"generated\":6221,\"pool_left\":779,\"model_calls\":5,\"forced_calls\":2,\"gen_tokens_per_s\":5.0,\"deadline_s\":1800.0,\"prompt_reserve_tokens\":2000,\"answer_reserve\":200,\"procedure_reserve\":2500}\n{\"win\":\"N07\",\"stage\":\"output\",\"seed\":1,\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":590}\n",
+    "exit_code": 0,
+    "latency_s": 182.047,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "590 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-ADCS-021B', expected 'PROC-ADCS-021B'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'STR1 no valid solution'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-ADCS-021B backed by 'STR1 no valid'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "cites routine line 'ADCS WARN magnetometer saturation flag (transient) [x9 over 16s]'"
+    }
+  ]
+}
