@@ -1,0 +1,413 @@
+{"win": "CANARY", "stage": "validate", "ms": 13.669, "contract": "window_v1", "tlm_in": 4634, "log_in": 56, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "CANARY", "stage": "transform", "ms": 435.342, "contract": "ctx_v1", "lines_total": 44, "lines_kept": 44, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1350, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "CANARY", "stage": "represent", "ms": 47.013, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1627, "headroom": 165, "k": 3, "bm25_top": 19.355, "bm25_margin": 10.125, "prompt_tokens_model": 1627}
+{"win": "CANARY", "stage": "infer", "ms": 7772.021, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 90, "finish": "stop", "ms_prompt": 4470.261, "ms_decode": 2632.997}
+{"win": "CANARY", "stage": "postprocess", "ms": 0.141, "n_evidence": 6, "proc": "PROC-TCS-004A"}
+{"win": "CANARY", "stage": "policy", "ms": 1.98, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "CANARY", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 715}
+{"win": "STARTUP", "stage": "selftest", "checks": {"tokenizer_pin": true, "runtime_compat": true, "canary": true}, "llm_enabled": true, "runtime_build": 10755, "build_info": "b10755-a5a14eeb", "model_file": "Ternary-Bonsai-2-27B-PQ2_0-MTP-dv64k.gguf", "canary": "canary_27b_pq2_0_gpu.json", "budget_tokenizer": "tok:890860753b58", "model_tokenizer": "tok:890860753b58"}
+{"win": "W000", "stage": "validate", "ms": 41.102, "contract": "window_v1", "tlm_in": 4634, "log_in": 57, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W000", "stage": "transform", "ms": 453.024, "contract": "ctx_v1", "lines_total": 43, "lines_kept": 43, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1363, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W000", "stage": "represent", "ms": 95.004, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1663, "headroom": 129, "k": 3, "bm25_top": 19.379, "bm25_margin": 13.382, "prompt_tokens_model": 1663}
+{"win": "W000", "stage": "infer", "ms": 8018.18, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 105, "finish": "stop", "ms_prompt": 4519.824, "ms_decode": 2688.15}
+{"win": "W000", "stage": "postprocess", "ms": 0.121, "n_evidence": 6, "proc": "PROC-EPS-012A"}
+{"win": "W000", "stage": "policy", "ms": 0.121, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W000", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 774}
+{"win": "W001", "stage": "validate", "ms": 12.604, "contract": "window_v1", "tlm_in": 4634, "log_in": 99, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W001", "stage": "transform", "ms": 756.025, "contract": "ctx_v1", "lines_total": 87, "lines_kept": 53, "lines_dropped": 34, "trigger_kept": true, "ctx_tokens": 1426, "budget": 1432, "viol_channels": ["EPS_CELL4_V", "EPS_BATT_V"]}
+{"win": "W001", "stage": "represent", "ms": 46.764, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1727, "headroom": 65, "k": 3, "bm25_top": 20.843, "bm25_margin": 14.921, "prompt_tokens_model": 1727}
+{"win": "W001", "stage": "infer", "ms": 7809.344, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 100, "finish": "stop", "ms_prompt": 4745.845, "ms_decode": 2599.477}
+{"win": "W001", "stage": "postprocess", "ms": 0.061, "n_evidence": 6, "proc": "PROC-EPS-012B"}
+{"win": "W001", "stage": "policy", "ms": 0.143, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W001", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 758}
+{"win": "W002", "stage": "validate", "ms": 10.188, "contract": "window_v1", "tlm_in": 4634, "log_in": 49, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W002", "stage": "transform", "ms": 333.852, "contract": "ctx_v1", "lines_total": 41, "lines_kept": 41, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1339, "budget": 1432, "viol_channels": ["EPS_PL_I", "EPS_BATT_V"]}
+{"win": "W002", "stage": "represent", "ms": 47.759, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1639, "headroom": 153, "k": 3, "bm25_top": 22.727, "bm25_margin": 14.825, "prompt_tokens_model": 1639}
+{"win": "W002", "stage": "infer", "ms": 7114.49, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 96, "finish": "stop", "ms_prompt": 4249.14, "ms_decode": 2424.004}
+{"win": "W002", "stage": "postprocess", "ms": 0.068, "n_evidence": 6, "proc": "PROC-EPS-012C"}
+{"win": "W002", "stage": "policy", "ms": 0.101, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W002", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 766}
+{"win": "W003", "stage": "validate", "ms": 8.202, "contract": "window_v1", "tlm_in": 4634, "log_in": 95, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W003", "stage": "transform", "ms": 667.567, "contract": "ctx_v1", "lines_total": 79, "lines_kept": 56, "lines_dropped": 23, "trigger_kept": true, "ctx_tokens": 1424, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W003", "stage": "represent", "ms": 31.63, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1725, "headroom": 67, "k": 3, "bm25_top": 5.997, "bm25_margin": 0.075, "prompt_tokens_model": 1725}
+{"win": "W003", "stage": "infer", "ms": 7397.837, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 87, "finish": "stop", "ms_prompt": 4668.686, "ms_decode": 2275.814}
+{"win": "W003", "stage": "postprocess", "ms": 0.064, "n_evidence": 6, "proc": "NONE"}
+{"win": "W003", "stage": "policy", "ms": 8.524, "gates": {"retrieval": true, "bytes": true, "coverage": false, "grounding": false}, "conf": "LOW"}
+{"win": "W003", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["COVERAGE", "GROUNDING"], "bytes": 990}
+{"win": "W004", "stage": "validate", "ms": 7.753, "contract": "window_v1", "tlm_in": 4634, "log_in": 115, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W004", "stage": "transform", "ms": 860.86, "contract": "ctx_v1", "lines_total": 100, "lines_kept": 57, "lines_dropped": 43, "trigger_kept": true, "ctx_tokens": 1418, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W004", "stage": "represent", "ms": 45.892, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1696, "headroom": 96, "k": 3, "bm25_top": 19.355, "bm25_margin": 10.125, "prompt_tokens_model": 1696}
+{"win": "W004", "stage": "infer", "ms": 8131.123, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 101, "finish": "stop", "ms_prompt": 4561.596, "ms_decode": 3146.278}
+{"win": "W004", "stage": "postprocess", "ms": 0.175, "n_evidence": 6, "proc": "PROC-TCS-004A"}
+{"win": "W004", "stage": "policy", "ms": 0.339, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W004", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 742}
+{"win": "W005", "stage": "validate", "ms": 19.407, "contract": "window_v1", "tlm_in": 4634, "log_in": 79, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W005", "stage": "transform", "ms": 609.1, "contract": "ctx_v1", "lines_total": 64, "lines_kept": 46, "lines_dropped": 18, "trigger_kept": true, "ctx_tokens": 1423, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W005", "stage": "represent", "ms": 35.051, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1701, "headroom": 91, "k": 3, "bm25_top": 21.648, "bm25_margin": 15.0, "prompt_tokens_model": 1701}
+{"win": "W005", "stage": "infer", "ms": 7921.054, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 93, "finish": "stop", "ms_prompt": 4644.974, "ms_decode": 2404.758}
+{"win": "W005", "stage": "postprocess", "ms": 0.046, "n_evidence": 6, "proc": "PROC-TCS-004B"}
+{"win": "W005", "stage": "policy", "ms": 0.078, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W005", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 756}
+{"win": "W006", "stage": "validate", "ms": 7.012, "contract": "window_v1", "tlm_in": 4634, "log_in": 76, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W006", "stage": "transform", "ms": 640.28, "contract": "ctx_v1", "lines_total": 62, "lines_kept": 44, "lines_dropped": 18, "trigger_kept": true, "ctx_tokens": 1428, "budget": 1432, "viol_channels": ["ADCS_RW3_I", "ADCS_ATT_ERR"]}
+{"win": "W006", "stage": "represent", "ms": 46.448, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1727, "headroom": 65, "k": 3, "bm25_top": 21.303, "bm25_margin": 13.358, "prompt_tokens_model": 1727}
+{"win": "W006", "stage": "infer", "ms": 7919.796, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 109, "finish": "stop", "ms_prompt": 4747.772, "ms_decode": 2814.21}
+{"win": "W006", "stage": "postprocess", "ms": 0.043, "n_evidence": 6, "proc": "PROC-ADCS-021A"}
+{"win": "W006", "stage": "policy", "ms": 0.105, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W006", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 826}
+{"win": "W007", "stage": "validate", "ms": 8.412, "contract": "window_v1", "tlm_in": 4634, "log_in": 56, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W007", "stage": "transform", "ms": 391.324, "contract": "ctx_v1", "lines_total": 47, "lines_kept": 46, "lines_dropped": 1, "trigger_kept": true, "ctx_tokens": 1420, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR"]}
+{"win": "W007", "stage": "represent", "ms": 47.771, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1718, "headroom": 74, "k": 3, "bm25_top": 19.6, "bm25_margin": 11.491, "prompt_tokens_model": 1718}
+{"win": "W007", "stage": "infer", "ms": 7601.595, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 97, "finish": "stop", "ms_prompt": 4697.379, "ms_decode": 2470.619}
+{"win": "W007", "stage": "postprocess", "ms": 0.077, "n_evidence": 6, "proc": "PROC-ADCS-021B"}
+{"win": "W007", "stage": "policy", "ms": 5.265, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": false}, "conf": "LOW"}
+{"win": "W007", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["GROUNDING"], "bytes": 996}
+{"win": "W008", "stage": "validate", "ms": 10.126, "contract": "window_v1", "tlm_in": 4634, "log_in": 63, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W008", "stage": "transform", "ms": 412.14, "contract": "ctx_v1", "lines_total": 47, "lines_kept": 45, "lines_dropped": 2, "trigger_kept": true, "ctx_tokens": 1401, "budget": 1432, "viol_channels": []}
+{"win": "W008", "stage": "represent", "ms": 37.17, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1684, "headroom": 108, "k": 3, "bm25_top": 17.617, "bm25_margin": 6.419, "prompt_tokens_model": 1684}
+{"win": "W008", "stage": "infer", "ms": 7343.613, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 88, "finish": "stop", "ms_prompt": 4505.277, "ms_decode": 2343.341}
+{"win": "W008", "stage": "postprocess", "ms": 0.115, "n_evidence": 6, "proc": "PROC-CDH-010A"}
+{"win": "W008", "stage": "policy", "ms": 0.489, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W008", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 722}
+{"win": "W009", "stage": "validate", "ms": 11.596, "contract": "window_v1", "tlm_in": 4634, "log_in": 53, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W009", "stage": "transform", "ms": 193.873, "contract": "ctx_v1", "lines_total": 43, "lines_kept": 43, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1383, "budget": 1432, "viol_channels": ["CDH_CPU_LOAD"]}
+{"win": "W009", "stage": "represent", "ms": 46.351, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1655, "headroom": 137, "k": 3, "bm25_top": 18.994, "bm25_margin": 10.593, "prompt_tokens_model": 1655}
+{"win": "W009", "stage": "infer", "ms": 6958.443, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 78, "finish": "stop", "ms_prompt": 4399.63, "ms_decode": 1973.33}
+{"win": "W009", "stage": "postprocess", "ms": 0.079, "n_evidence": 6, "proc": "PROC-CDH-010B"}
+{"win": "W009", "stage": "policy", "ms": 0.192, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W009", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 716}
+{"win": "W010", "stage": "validate", "ms": 10.743, "contract": "window_v1", "tlm_in": 4634, "log_in": 59, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W010", "stage": "transform", "ms": 324.125, "contract": "ctx_v1", "lines_total": 48, "lines_kept": 46, "lines_dropped": 2, "trigger_kept": true, "ctx_tokens": 1420, "budget": 1432, "viol_channels": ["COM_PA_T"]}
+{"win": "W010", "stage": "represent", "ms": 47.199, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1656, "headroom": 136, "k": 2, "bm25_top": 20.482, "bm25_margin": 18.171, "prompt_tokens_model": 1656}
+{"win": "W010", "stage": "infer", "ms": 7643.78, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 93, "finish": "stop", "ms_prompt": 4442.235, "ms_decode": 2432.95}
+{"win": "W010", "stage": "postprocess", "ms": 0.096, "n_evidence": 6, "proc": "PROC-COM-003A"}
+{"win": "W010", "stage": "policy", "ms": 0.142, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W010", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 719}
+{"win": "W011", "stage": "validate", "ms": 275.997, "contract": "window_v1", "tlm_in": 4634, "log_in": 103, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W011", "stage": "transform", "ms": 1559.25, "contract": "ctx_v1", "lines_total": 88, "lines_kept": 58, "lines_dropped": 30, "trigger_kept": true, "ctx_tokens": 1413, "budget": 1432, "viol_channels": []}
+{"win": "W011", "stage": "represent", "ms": 300.038, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1695, "headroom": 97, "k": 3, "bm25_top": 3.23, "bm25_margin": 0.657, "prompt_tokens_model": 1695}
+{"win": "W011", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["RETRIEVAL"], "bytes": 997}
+{"win": "W012", "stage": "validate", "ms": 352.951, "contract": "window_v1", "tlm_in": 4634, "log_in": 137, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W012", "stage": "transform", "ms": 1046.941, "contract": "ctx_v1", "lines_total": 123, "lines_kept": 55, "lines_dropped": 68, "trigger_kept": true, "ctx_tokens": 1429, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W012", "stage": "represent", "ms": 17.637, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1730, "headroom": 62, "k": 3, "bm25_top": 19.379, "bm25_margin": 13.382, "prompt_tokens_model": 1730}
+{"win": "W012", "stage": "infer", "ms": 23618.274, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 107, "finish": "stop", "ms_prompt": 13377.97, "ms_decode": 9584.314}
+{"win": "W012", "stage": "postprocess", "ms": 0.057, "n_evidence": 6, "proc": "PROC-EPS-012A"}
+{"win": "W012", "stage": "policy", "ms": 64.627, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W012", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 788}
+{"win": "W013", "stage": "validate", "ms": 10.432, "contract": "window_v1", "tlm_in": 4634, "log_in": 54, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W013", "stage": "transform", "ms": 517.115, "contract": "ctx_v1", "lines_total": 47, "lines_kept": 45, "lines_dropped": 2, "trigger_kept": true, "ctx_tokens": 1401, "budget": 1432, "viol_channels": ["EPS_CELL4_V", "EPS_BATT_V"]}
+{"win": "W013", "stage": "represent", "ms": 16.604, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1701, "headroom": 91, "k": 3, "bm25_top": 20.843, "bm25_margin": 14.921, "prompt_tokens_model": 1701}
+{"win": "W013", "stage": "infer", "ms": 7728.945, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 111, "finish": "stop", "ms_prompt": 4450.961, "ms_decode": 2826.755}
+{"win": "W013", "stage": "postprocess", "ms": 0.044, "n_evidence": 6, "proc": "PROC-EPS-012B"}
+{"win": "W013", "stage": "policy", "ms": 0.116, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W013", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 790}
+{"win": "W014", "stage": "validate", "ms": 8.324, "contract": "window_v1", "tlm_in": 4634, "log_in": 104, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W014", "stage": "transform", "ms": 792.544, "contract": "ctx_v1", "lines_total": 93, "lines_kept": 54, "lines_dropped": 39, "trigger_kept": true, "ctx_tokens": 1426, "budget": 1432, "viol_channels": ["EPS_PL_I", "EPS_BATT_V"]}
+{"win": "W014", "stage": "represent", "ms": 62.664, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1727, "headroom": 65, "k": 3, "bm25_top": 22.727, "bm25_margin": 14.825, "prompt_tokens_model": 1727}
+{"win": "W014", "stage": "infer", "ms": 7970.528, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 98, "finish": "stop", "ms_prompt": 4768.69, "ms_decode": 2611.861}
+{"win": "W014", "stage": "postprocess", "ms": 0.112, "n_evidence": 6, "proc": "PROC-EPS-012C"}
+{"win": "W014", "stage": "policy", "ms": 0.222, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W014", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 771}
+{"win": "W015", "stage": "validate", "ms": 12.753, "contract": "window_v1", "tlm_in": 4634, "log_in": 121, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W015", "stage": "transform", "ms": 784.968, "contract": "ctx_v1", "lines_total": 105, "lines_kept": 48, "lines_dropped": 57, "trigger_kept": true, "ctx_tokens": 1415, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W015", "stage": "represent", "ms": 26.63, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1716, "headroom": 76, "k": 3, "bm25_top": 5.997, "bm25_margin": 0.075, "prompt_tokens_model": 1716}
+{"win": "W015", "stage": "infer", "ms": 7437.665, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 89, "finish": "stop", "ms_prompt": 4692.436, "ms_decode": 2276.959}
+{"win": "W015", "stage": "postprocess", "ms": 0.046, "n_evidence": 6, "proc": "NONE"}
+{"win": "W015", "stage": "policy", "ms": 0.089, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W015", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 784}
+{"win": "W016", "stage": "validate", "ms": 7.679, "contract": "window_v1", "tlm_in": 4634, "log_in": 108, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W016", "stage": "transform", "ms": 623.405, "contract": "ctx_v1", "lines_total": 100, "lines_kept": 51, "lines_dropped": 49, "trigger_kept": true, "ctx_tokens": 1422, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W016", "stage": "represent", "ms": 12.614, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1700, "headroom": 92, "k": 3, "bm25_top": 19.355, "bm25_margin": 12.436, "prompt_tokens_model": 1700}
+{"win": "W016", "stage": "infer", "ms": 7312.458, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 96, "finish": "stop", "ms_prompt": 4450.244, "ms_decode": 2453.671}
+{"win": "W016", "stage": "postprocess", "ms": 0.091, "n_evidence": 6, "proc": "PROC-TCS-004A"}
+{"win": "W016", "stage": "policy", "ms": 0.445, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W016", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 666}
+{"win": "W017", "stage": "validate", "ms": 12.346, "contract": "window_v1", "tlm_in": 4634, "log_in": 106, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W017", "stage": "transform", "ms": 401.508, "contract": "ctx_v1", "lines_total": 87, "lines_kept": 51, "lines_dropped": 36, "trigger_kept": true, "ctx_tokens": 1419, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W017", "stage": "represent", "ms": 35.704, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1697, "headroom": 95, "k": 3, "bm25_top": 21.648, "bm25_margin": 15.0, "prompt_tokens_model": 1697}
+{"win": "W017", "stage": "infer", "ms": 9669.378, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 108, "finish": "stop", "ms_prompt": 4865.859, "ms_decode": 3307.232}
+{"win": "W017", "stage": "postprocess", "ms": 0.152, "n_evidence": 6, "proc": "PROC-TCS-004B"}
+{"win": "W017", "stage": "policy", "ms": 0.32, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W017", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 770}
+{"win": "W018", "stage": "validate", "ms": 19.753, "contract": "window_v1", "tlm_in": 4634, "log_in": 123, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W018", "stage": "transform", "ms": 1330.443, "contract": "ctx_v1", "lines_total": 117, "lines_kept": 49, "lines_dropped": 68, "trigger_kept": true, "ctx_tokens": 1421, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR", "ADCS_RW3_I"]}
+{"win": "W018", "stage": "represent", "ms": 22.963, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1709, "headroom": 83, "k": 3, "bm25_top": 21.303, "bm25_margin": 13.358, "prompt_tokens_model": 1709}
+{"win": "W018", "stage": "infer", "ms": 8071.804, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 92, "finish": "stop", "ms_prompt": 4863.473, "ms_decode": 2433.34}
+{"win": "W018", "stage": "postprocess", "ms": 0.068, "n_evidence": 6, "proc": "PROC-ADCS-021A"}
+{"win": "W018", "stage": "policy", "ms": 0.125, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W018", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 820}
+{"win": "W019", "stage": "validate", "ms": 9.707, "contract": "window_v1", "tlm_in": 4634, "log_in": 56, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W019", "stage": "transform", "ms": 318.862, "contract": "ctx_v1", "lines_total": 41, "lines_kept": 41, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1295, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR"]}
+{"win": "W019", "stage": "represent", "ms": 47.831, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1593, "headroom": 199, "k": 3, "bm25_top": 19.6, "bm25_margin": 11.491, "prompt_tokens_model": 1593}
+{"win": "W019", "stage": "infer", "ms": 6931.077, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 83, "finish": "stop", "ms_prompt": 4307.12, "ms_decode": 2154.077}
+{"win": "W019", "stage": "postprocess", "ms": 0.044, "n_evidence": 6, "proc": "PROC-ADCS-021B"}
+{"win": "W019", "stage": "policy", "ms": 0.748, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": false}, "conf": "LOW"}
+{"win": "W019", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["GROUNDING"], "bytes": 987}
+{"win": "W020", "stage": "validate", "ms": 8.358, "contract": "window_v1", "tlm_in": 4634, "log_in": 51, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W020", "stage": "transform", "ms": 358.765, "contract": "ctx_v1", "lines_total": 43, "lines_kept": 43, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1307, "budget": 1432, "viol_channels": []}
+{"win": "W020", "stage": "represent", "ms": 31.135, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1579, "headroom": 213, "k": 3, "bm25_top": 17.617, "bm25_margin": 6.419, "prompt_tokens_model": 1579}
+{"win": "W020", "stage": "infer", "ms": 6862.894, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 88, "finish": "stop", "ms_prompt": 4219.24, "ms_decode": 2275.853}
+{"win": "W020", "stage": "postprocess", "ms": 0.071, "n_evidence": 6, "proc": "PROC-CDH-010A"}
+{"win": "W020", "stage": "policy", "ms": 0.117, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W020", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 722}
+{"win": "W021", "stage": "validate", "ms": 7.919, "contract": "window_v1", "tlm_in": 4634, "log_in": 108, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W021", "stage": "transform", "ms": 908.408, "contract": "ctx_v1", "lines_total": 95, "lines_kept": 55, "lines_dropped": 40, "trigger_kept": true, "ctx_tokens": 1429, "budget": 1432, "viol_channels": ["CDH_CPU_LOAD"]}
+{"win": "W021", "stage": "represent", "ms": 46.892, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1702, "headroom": 90, "k": 3, "bm25_top": 18.994, "bm25_margin": 10.593, "prompt_tokens_model": 1702}
+{"win": "W021", "stage": "infer", "ms": 7185.644, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 90, "finish": "stop", "ms_prompt": 4538.449, "ms_decode": 2279.125}
+{"win": "W021", "stage": "postprocess", "ms": 0.081, "n_evidence": 6, "proc": "PROC-CDH-010B"}
+{"win": "W021", "stage": "policy", "ms": 0.275, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W021", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 705}
+{"win": "W022", "stage": "validate", "ms": 9.589, "contract": "window_v1", "tlm_in": 4634, "log_in": 64, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W022", "stage": "transform", "ms": 426.853, "contract": "ctx_v1", "lines_total": 47, "lines_kept": 46, "lines_dropped": 1, "trigger_kept": true, "ctx_tokens": 1430, "budget": 1432, "viol_channels": ["COM_PA_T"]}
+{"win": "W022", "stage": "represent", "ms": 46.061, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1666, "headroom": 126, "k": 2, "bm25_top": 20.482, "bm25_margin": 18.171, "prompt_tokens_model": 1666}
+{"win": "W022", "stage": "infer", "ms": 7839.51, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 93, "finish": "stop", "ms_prompt": 4533.33, "ms_decode": 2577.492}
+{"win": "W022", "stage": "postprocess", "ms": 0.064, "n_evidence": 6, "proc": "PROC-COM-003A"}
+{"win": "W022", "stage": "policy", "ms": 0.217, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W022", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 710}
+{"win": "W023", "stage": "validate", "ms": 11.222, "contract": "window_v1", "tlm_in": 4634, "log_in": 69, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W023", "stage": "transform", "ms": 517.136, "contract": "ctx_v1", "lines_total": 60, "lines_kept": 47, "lines_dropped": 13, "trigger_kept": true, "ctx_tokens": 1428, "budget": 1432, "viol_channels": []}
+{"win": "W023", "stage": "represent", "ms": 31.568, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1707, "headroom": 85, "k": 3, "bm25_top": 3.23, "bm25_margin": 0.657, "prompt_tokens_model": 1707}
+{"win": "W023", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["RETRIEVAL"], "bytes": 993}
+{"win": "W024", "stage": "validate", "ms": 7.844, "contract": "window_v1", "tlm_in": 4634, "log_in": 90, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W024", "stage": "transform", "ms": 564.361, "contract": "ctx_v1", "lines_total": 76, "lines_kept": 53, "lines_dropped": 23, "trigger_kept": true, "ctx_tokens": 1423, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W024", "stage": "represent", "ms": 46.126, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1724, "headroom": 68, "k": 3, "bm25_top": 19.379, "bm25_margin": 13.382, "prompt_tokens_model": 1724}
+{"win": "W024", "stage": "infer", "ms": 7484.466, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 89, "finish": "stop", "ms_prompt": 4707.323, "ms_decode": 2255.284}
+{"win": "W024", "stage": "postprocess", "ms": 0.048, "n_evidence": 6, "proc": "PROC-EPS-012A"}
+{"win": "W024", "stage": "policy", "ms": 2.163, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": false}, "conf": "LOW"}
+{"win": "W024", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["GROUNDING"], "bytes": 1020}
+{"win": "W025", "stage": "validate", "ms": 7.944, "contract": "window_v1", "tlm_in": 4634, "log_in": 82, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W025", "stage": "transform", "ms": 789.852, "contract": "ctx_v1", "lines_total": 75, "lines_kept": 54, "lines_dropped": 21, "trigger_kept": true, "ctx_tokens": 1414, "budget": 1432, "viol_channels": ["EPS_CELL4_V", "EPS_BATT_V"]}
+{"win": "W025", "stage": "represent", "ms": 48.469, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1715, "headroom": 77, "k": 3, "bm25_top": 20.843, "bm25_margin": 14.921, "prompt_tokens_model": 1715}
+{"win": "W025", "stage": "infer", "ms": 7938.781, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 111, "finish": "stop", "ms_prompt": 4683.128, "ms_decode": 2869.298}
+{"win": "W025", "stage": "postprocess", "ms": 0.044, "n_evidence": 6, "proc": "PROC-EPS-012B"}
+{"win": "W025", "stage": "policy", "ms": 0.096, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W025", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 789}
+{"win": "W026", "stage": "validate", "ms": 8.05, "contract": "window_v1", "tlm_in": 4634, "log_in": 68, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W026", "stage": "transform", "ms": 469.198, "contract": "ctx_v1", "lines_total": 51, "lines_kept": 45, "lines_dropped": 6, "trigger_kept": true, "ctx_tokens": 1426, "budget": 1432, "viol_channels": ["EPS_PL_I", "EPS_BATT_V"]}
+{"win": "W026", "stage": "represent", "ms": 29.861, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1726, "headroom": 66, "k": 3, "bm25_top": 22.727, "bm25_margin": 14.825, "prompt_tokens_model": 1726}
+{"win": "W026", "stage": "infer", "ms": 7687.316, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 98, "finish": "stop", "ms_prompt": 4706.751, "ms_decode": 2561.775}
+{"win": "W026", "stage": "postprocess", "ms": 0.083, "n_evidence": 6, "proc": "PROC-EPS-012C"}
+{"win": "W026", "stage": "policy", "ms": 0.149, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W026", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 771}
+{"win": "W027", "stage": "validate", "ms": 13.963, "contract": "window_v1", "tlm_in": 4634, "log_in": 112, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W027", "stage": "transform", "ms": 924.381, "contract": "ctx_v1", "lines_total": 98, "lines_kept": 52, "lines_dropped": 46, "trigger_kept": true, "ctx_tokens": 1413, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W027", "stage": "represent", "ms": 46.939, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1714, "headroom": 78, "k": 3, "bm25_top": 5.997, "bm25_margin": 0.075, "prompt_tokens_model": 1714}
+{"win": "W027", "stage": "infer", "ms": 7659.7, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 93, "finish": "stop", "ms_prompt": 4723.715, "ms_decode": 2389.5}
+{"win": "W027", "stage": "postprocess", "ms": 0.073, "n_evidence": 6, "proc": "NONE"}
+{"win": "W027", "stage": "policy", "ms": 0.117, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W027", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 762}
+{"win": "W028", "stage": "validate", "ms": 9.29, "contract": "window_v1", "tlm_in": 4634, "log_in": 51, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W028", "stage": "transform", "ms": 457.534, "contract": "ctx_v1", "lines_total": 40, "lines_kept": 40, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1269, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W028", "stage": "represent", "ms": 47.888, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1546, "headroom": 246, "k": 3, "bm25_top": 19.355, "bm25_margin": 12.436, "prompt_tokens_model": 1546}
+{"win": "W028", "stage": "infer", "ms": 7618.301, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 92, "finish": "stop", "ms_prompt": 4258.712, "ms_decode": 2601.274}
+{"win": "W028", "stage": "postprocess", "ms": 0.105, "n_evidence": 6, "proc": "PROC-TCS-004A"}
+{"win": "W028", "stage": "policy", "ms": 0.197, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W028", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 732}
+{"win": "W029", "stage": "validate", "ms": 13.907, "contract": "window_v1", "tlm_in": 4634, "log_in": 57, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W029", "stage": "transform", "ms": 351.928, "contract": "ctx_v1", "lines_total": 49, "lines_kept": 46, "lines_dropped": 3, "trigger_kept": true, "ctx_tokens": 1426, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W029", "stage": "represent", "ms": 15.586, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1703, "headroom": 89, "k": 3, "bm25_top": 21.648, "bm25_margin": 15.0, "prompt_tokens_model": 1703}
+{"win": "W029", "stage": "infer", "ms": 7841.493, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 104, "finish": "stop", "ms_prompt": 4565.414, "ms_decode": 2619.286}
+{"win": "W029", "stage": "postprocess", "ms": 0.048, "n_evidence": 6, "proc": "PROC-TCS-004B"}
+{"win": "W029", "stage": "policy", "ms": 0.097, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W029", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 758}
+{"win": "W030", "stage": "validate", "ms": 9.147, "contract": "window_v1", "tlm_in": 4634, "log_in": 108, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W030", "stage": "transform", "ms": 748.559, "contract": "ctx_v1", "lines_total": 102, "lines_kept": 49, "lines_dropped": 53, "trigger_kept": true, "ctx_tokens": 1420, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR", "ADCS_RW3_I"]}
+{"win": "W030", "stage": "represent", "ms": 11.58, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1719, "headroom": 73, "k": 3, "bm25_top": 21.303, "bm25_margin": 13.358, "prompt_tokens_model": 1719}
+{"win": "W030", "stage": "infer", "ms": 7556.82, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 89, "finish": "stop", "ms_prompt": 4731.934, "ms_decode": 2306.991}
+{"win": "W030", "stage": "postprocess", "ms": 0.047, "n_evidence": 6, "proc": "PROC-ADCS-021A"}
+{"win": "W030", "stage": "policy", "ms": 0.072, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W030", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 807}
+{"win": "W031", "stage": "validate", "ms": 7.778, "contract": "window_v1", "tlm_in": 4634, "log_in": 61, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W031", "stage": "transform", "ms": 534.96, "contract": "ctx_v1", "lines_total": 47, "lines_kept": 45, "lines_dropped": 2, "trigger_kept": true, "ctx_tokens": 1414, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR"]}
+{"win": "W031", "stage": "represent", "ms": 47.016, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1712, "headroom": 80, "k": 3, "bm25_top": 19.6, "bm25_margin": 11.491, "prompt_tokens_model": 1712}
+{"win": "W031", "stage": "infer", "ms": 7529.48, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 92, "finish": "stop", "ms_prompt": 4682.238, "ms_decode": 2376.412}
+{"win": "W031", "stage": "postprocess", "ms": 0.063, "n_evidence": 6, "proc": "PROC-ADCS-021B"}
+{"win": "W031", "stage": "policy", "ms": 0.15, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W031", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 800}
+{"win": "W032", "stage": "validate", "ms": 8.302, "contract": "window_v1", "tlm_in": 4634, "log_in": 111, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W032", "stage": "transform", "ms": 967.157, "contract": "ctx_v1", "lines_total": 97, "lines_kept": 56, "lines_dropped": 41, "trigger_kept": true, "ctx_tokens": 1421, "budget": 1432, "viol_channels": []}
+{"win": "W032", "stage": "represent", "ms": 11.882, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1694, "headroom": 98, "k": 3, "bm25_top": 17.617, "bm25_margin": 6.419, "prompt_tokens_model": 1694}
+{"win": "W032", "stage": "infer", "ms": 7122.032, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 88, "finish": "stop", "ms_prompt": 4419.938, "ms_decode": 2263.886}
+{"win": "W032", "stage": "postprocess", "ms": 0.075, "n_evidence": 6, "proc": "PROC-CDH-010A"}
+{"win": "W032", "stage": "policy", "ms": 0.117, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W032", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 722}
+{"win": "W033", "stage": "validate", "ms": 9.867, "contract": "window_v1", "tlm_in": 4634, "log_in": 104, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W033", "stage": "transform", "ms": 872.301, "contract": "ctx_v1", "lines_total": 94, "lines_kept": 56, "lines_dropped": 38, "trigger_kept": true, "ctx_tokens": 1424, "budget": 1432, "viol_channels": ["CDH_CPU_LOAD"]}
+{"win": "W033", "stage": "represent", "ms": 61.086, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1697, "headroom": 95, "k": 3, "bm25_top": 18.994, "bm25_margin": 10.593, "prompt_tokens_model": 1697}
+{"win": "W033", "stage": "infer", "ms": 7062.41, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 81, "finish": "stop", "ms_prompt": 4521.965, "ms_decode": 2081.204}
+{"win": "W033", "stage": "postprocess", "ms": 0.055, "n_evidence": 6, "proc": "PROC-CDH-010B"}
+{"win": "W033", "stage": "policy", "ms": 0.107, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W033", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 692}
+{"win": "W034", "stage": "validate", "ms": 9.043, "contract": "window_v1", "tlm_in": 4634, "log_in": 110, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W034", "stage": "transform", "ms": 941.365, "contract": "ctx_v1", "lines_total": 102, "lines_kept": 52, "lines_dropped": 50, "trigger_kept": true, "ctx_tokens": 1423, "budget": 1432, "viol_channels": ["COM_PA_T"]}
+{"win": "W034", "stage": "represent", "ms": 20.4, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1618, "headroom": 174, "k": 1, "bm25_top": 20.482, "bm25_margin": null, "prompt_tokens_model": 1618}
+{"win": "W034", "stage": "infer", "ms": 7068.588, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 94, "finish": "stop", "ms_prompt": 4262.908, "ms_decode": 2401.526}
+{"win": "W034", "stage": "postprocess", "ms": 0.064, "n_evidence": 6, "proc": "PROC-COM-003A"}
+{"win": "W034", "stage": "policy", "ms": 0.081, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W034", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 722}
+{"win": "W035", "stage": "validate", "ms": 8.428, "contract": "window_v1", "tlm_in": 4634, "log_in": 47, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W035", "stage": "transform", "ms": 403.404, "contract": "ctx_v1", "lines_total": 38, "lines_kept": 38, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1168, "budget": 1432, "viol_channels": []}
+{"win": "W035", "stage": "represent", "ms": 21.421, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1438, "headroom": 354, "k": 3, "bm25_top": 3.23, "bm25_margin": 0.657, "prompt_tokens_model": 1438}
+{"win": "W035", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["RETRIEVAL"], "bytes": 1011}
+{"win": "W036", "stage": "validate", "ms": 6.863, "contract": "window_v1", "tlm_in": 4634, "log_in": 114, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W036", "stage": "transform", "ms": 887.991, "contract": "ctx_v1", "lines_total": 99, "lines_kept": 51, "lines_dropped": 48, "trigger_kept": true, "ctx_tokens": 1423, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W036", "stage": "represent", "ms": 47.167, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1724, "headroom": 68, "k": 3, "bm25_top": 19.379, "bm25_margin": 13.382, "prompt_tokens_model": 1724}
+{"win": "W036", "stage": "infer", "ms": 7649.398, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 100, "finish": "stop", "ms_prompt": 4673.397, "ms_decode": 2527.484}
+{"win": "W036", "stage": "postprocess", "ms": 0.056, "n_evidence": 6, "proc": "PROC-EPS-012A"}
+{"win": "W036", "stage": "policy", "ms": 0.088, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W036", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 794}
+{"win": "W037", "stage": "validate", "ms": 7.512, "contract": "window_v1", "tlm_in": 4634, "log_in": 58, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W037", "stage": "transform", "ms": 457.725, "contract": "ctx_v1", "lines_total": 46, "lines_kept": 44, "lines_dropped": 2, "trigger_kept": true, "ctx_tokens": 1418, "budget": 1432, "viol_channels": ["EPS_CELL4_V", "EPS_BATT_V"]}
+{"win": "W037", "stage": "represent", "ms": 11.397, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1718, "headroom": 74, "k": 3, "bm25_top": 20.843, "bm25_margin": 14.921, "prompt_tokens_model": 1718}
+{"win": "W037", "stage": "infer", "ms": 7888.804, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 110, "finish": "stop", "ms_prompt": 4650.866, "ms_decode": 2758.559}
+{"win": "W037", "stage": "postprocess", "ms": 0.054, "n_evidence": 6, "proc": "PROC-EPS-012B"}
+{"win": "W037", "stage": "policy", "ms": 0.093, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W037", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 774}
+{"win": "W038", "stage": "validate", "ms": 7.121, "contract": "window_v1", "tlm_in": 4634, "log_in": 120, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W038", "stage": "transform", "ms": 908.977, "contract": "ctx_v1", "lines_total": 108, "lines_kept": 54, "lines_dropped": 54, "trigger_kept": true, "ctx_tokens": 1423, "budget": 1432, "viol_channels": ["EPS_PL_I", "EPS_BATT_V"]}
+{"win": "W038", "stage": "represent", "ms": 47.118, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1724, "headroom": 68, "k": 3, "bm25_top": 22.727, "bm25_margin": 14.825, "prompt_tokens_model": 1724}
+{"win": "W038", "stage": "infer", "ms": 8351.584, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 104, "finish": "stop", "ms_prompt": 4783.617, "ms_decode": 2960.911}
+{"win": "W038", "stage": "postprocess", "ms": 0.091, "n_evidence": 6, "proc": "PROC-EPS-012C"}
+{"win": "W038", "stage": "policy", "ms": 0.139, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W038", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 776}
+{"win": "W039", "stage": "validate", "ms": 12.581, "contract": "window_v1", "tlm_in": 4634, "log_in": 82, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W039", "stage": "transform", "ms": 472.743, "contract": "ctx_v1", "lines_total": 65, "lines_kept": 46, "lines_dropped": 19, "trigger_kept": true, "ctx_tokens": 1416, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W039", "stage": "represent", "ms": 47.593, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1717, "headroom": 75, "k": 3, "bm25_top": 5.997, "bm25_margin": 0.075, "prompt_tokens_model": 1717}
+{"win": "W039", "stage": "infer", "ms": 7651.535, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 93, "finish": "stop", "ms_prompt": 4727.416, "ms_decode": 2350.539}
+{"win": "W039", "stage": "postprocess", "ms": 0.058, "n_evidence": 6, "proc": "NONE"}
+{"win": "W039", "stage": "policy", "ms": 0.096, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W039", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 766}
+{"win": "W040", "stage": "validate", "ms": 8.086, "contract": "window_v1", "tlm_in": 4634, "log_in": 119, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W040", "stage": "transform", "ms": 860.141, "contract": "ctx_v1", "lines_total": 111, "lines_kept": 47, "lines_dropped": 64, "trigger_kept": true, "ctx_tokens": 1430, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W040", "stage": "represent", "ms": 31.698, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1708, "headroom": 84, "k": 3, "bm25_top": 19.355, "bm25_margin": 12.436, "prompt_tokens_model": 1708}
+{"win": "W040", "stage": "infer", "ms": 7350.046, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 90, "finish": "stop", "ms_prompt": 4641.398, "ms_decode": 2289.562}
+{"win": "W040", "stage": "postprocess", "ms": 0.076, "n_evidence": 6, "proc": "PROC-TCS-004A"}
+{"win": "W040", "stage": "policy", "ms": 0.087, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W040", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 707}
+{"win": "W041", "stage": "validate", "ms": 9.517, "contract": "window_v1", "tlm_in": 4634, "log_in": 92, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W041", "stage": "transform", "ms": 713.364, "contract": "ctx_v1", "lines_total": 84, "lines_kept": 50, "lines_dropped": 34, "trigger_kept": true, "ctx_tokens": 1423, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W041", "stage": "represent", "ms": 43.762, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1701, "headroom": 91, "k": 3, "bm25_top": 21.648, "bm25_margin": 15.0, "prompt_tokens_model": 1701}
+{"win": "W041", "stage": "infer", "ms": 7229.923, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 92, "finish": "stop", "ms_prompt": 4431.115, "ms_decode": 2300.056}
+{"win": "W041", "stage": "postprocess", "ms": 0.072, "n_evidence": 6, "proc": "PROC-TCS-004B"}
+{"win": "W041", "stage": "policy", "ms": 0.127, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W041", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 762}
+{"win": "W042", "stage": "validate", "ms": 7.929, "contract": "window_v1", "tlm_in": 4634, "log_in": 69, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W042", "stage": "transform", "ms": 600.312, "contract": "ctx_v1", "lines_total": 63, "lines_kept": 45, "lines_dropped": 18, "trigger_kept": true, "ctx_tokens": 1420, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR", "ADCS_RW3_I"]}
+{"win": "W042", "stage": "represent", "ms": 12.781, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1708, "headroom": 84, "k": 3, "bm25_top": 21.303, "bm25_margin": 13.358, "prompt_tokens_model": 1708}
+{"win": "W042", "stage": "infer", "ms": 7341.272, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 90, "finish": "stop", "ms_prompt": 4645.492, "ms_decode": 2285.861}
+{"win": "W042", "stage": "postprocess", "ms": 0.042, "n_evidence": 6, "proc": "PROC-ADCS-021A"}
+{"win": "W042", "stage": "policy", "ms": 0.082, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W042", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 801}
+{"win": "W043", "stage": "validate", "ms": 6.822, "contract": "window_v1", "tlm_in": 4634, "log_in": 74, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W043", "stage": "transform", "ms": 605.801, "contract": "ctx_v1", "lines_total": 62, "lines_kept": 46, "lines_dropped": 16, "trigger_kept": true, "ctx_tokens": 1424, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR"]}
+{"win": "W043", "stage": "represent", "ms": 22.537, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1723, "headroom": 69, "k": 3, "bm25_top": 19.6, "bm25_margin": 11.491, "prompt_tokens_model": 1723}
+{"win": "W043", "stage": "infer", "ms": 7178.672, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 84, "finish": "stop", "ms_prompt": 4636.609, "ms_decode": 2120.232}
+{"win": "W043", "stage": "postprocess", "ms": 0.04, "n_evidence": 6, "proc": "PROC-ADCS-021B"}
+{"win": "W043", "stage": "policy", "ms": 2.089, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": false}, "conf": "LOW"}
+{"win": "W043", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["GROUNDING"], "bytes": 1022}
+{"win": "W044", "stage": "validate", "ms": 6.141, "contract": "window_v1", "tlm_in": 4634, "log_in": 59, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W044", "stage": "transform", "ms": 453.701, "contract": "ctx_v1", "lines_total": 45, "lines_kept": 44, "lines_dropped": 1, "trigger_kept": true, "ctx_tokens": 1391, "budget": 1432, "viol_channels": []}
+{"win": "W044", "stage": "represent", "ms": 30.032, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1663, "headroom": 129, "k": 3, "bm25_top": 17.617, "bm25_margin": 6.419, "prompt_tokens_model": 1663}
+{"win": "W044", "stage": "infer", "ms": 7031.925, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 88, "finish": "stop", "ms_prompt": 4352.892, "ms_decode": 2268.917}
+{"win": "W044", "stage": "postprocess", "ms": 0.05, "n_evidence": 6, "proc": "PROC-CDH-010A"}
+{"win": "W044", "stage": "policy", "ms": 0.086, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W044", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 723}
+{"win": "W045", "stage": "validate", "ms": 9.225, "contract": "window_v1", "tlm_in": 4634, "log_in": 82, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W045", "stage": "transform", "ms": 541.849, "contract": "ctx_v1", "lines_total": 73, "lines_kept": 52, "lines_dropped": 21, "trigger_kept": true, "ctx_tokens": 1431, "budget": 1432, "viol_channels": ["CDH_CPU_LOAD"]}
+{"win": "W045", "stage": "represent", "ms": 11.459, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1704, "headroom": 88, "k": 3, "bm25_top": 18.994, "bm25_margin": 10.593, "prompt_tokens_model": 1704}
+{"win": "W045", "stage": "infer", "ms": 7059.513, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 74, "finish": "stop", "ms_prompt": 4702.174, "ms_decode": 1941.973}
+{"win": "W045", "stage": "postprocess", "ms": 0.051, "n_evidence": 5, "proc": "PROC-CDH-010B"}
+{"win": "W045", "stage": "policy", "ms": 0.088, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W045", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 626}
+{"win": "W046", "stage": "validate", "ms": 8.706, "contract": "window_v1", "tlm_in": 4634, "log_in": 90, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W046", "stage": "transform", "ms": 602.927, "contract": "ctx_v1", "lines_total": 74, "lines_kept": 51, "lines_dropped": 23, "trigger_kept": true, "ctx_tokens": 1426, "budget": 1432, "viol_channels": ["COM_PA_T"]}
+{"win": "W046", "stage": "represent", "ms": 56.321, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1663, "headroom": 129, "k": 2, "bm25_top": 20.482, "bm25_margin": 18.171, "prompt_tokens_model": 1663}
+{"win": "W046", "stage": "infer", "ms": 7132.33, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 94, "finish": "stop", "ms_prompt": 4345.57, "ms_decode": 2364.713}
+{"win": "W046", "stage": "postprocess", "ms": 0.051, "n_evidence": 6, "proc": "PROC-COM-003A"}
+{"win": "W046", "stage": "policy", "ms": 0.089, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W046", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 702}
+{"win": "W047", "stage": "validate", "ms": 7.643, "contract": "window_v1", "tlm_in": 4634, "log_in": 116, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W047", "stage": "transform", "ms": 798.812, "contract": "ctx_v1", "lines_total": 99, "lines_kept": 56, "lines_dropped": 43, "trigger_kept": true, "ctx_tokens": 1412, "budget": 1432, "viol_channels": []}
+{"win": "W047", "stage": "represent", "ms": 45.771, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1683, "headroom": 109, "k": 3, "bm25_top": 3.23, "bm25_margin": 0.657, "prompt_tokens_model": 1683}
+{"win": "W047", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["RETRIEVAL"], "bytes": 995}
+{"win": "W048", "stage": "validate", "ms": 8.731, "contract": "window_v1", "tlm_in": 4634, "log_in": 59, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W048", "stage": "transform", "ms": 404.068, "contract": "ctx_v1", "lines_total": 47, "lines_kept": 44, "lines_dropped": 3, "trigger_kept": true, "ctx_tokens": 1424, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W048", "stage": "represent", "ms": 46.099, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1724, "headroom": 68, "k": 3, "bm25_top": 19.379, "bm25_margin": 13.382, "prompt_tokens_model": 1724}
+{"win": "W048", "stage": "infer", "ms": 7885.849, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 105, "finish": "stop", "ms_prompt": 4700.413, "ms_decode": 2708.555}
+{"win": "W048", "stage": "postprocess", "ms": 0.08, "n_evidence": 6, "proc": "PROC-EPS-012A"}
+{"win": "W048", "stage": "policy", "ms": 0.142, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W048", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 787}
+{"win": "W049", "stage": "validate", "ms": 9.739, "contract": "window_v1", "tlm_in": 4634, "log_in": 126, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W049", "stage": "transform", "ms": 1052.516, "contract": "ctx_v1", "lines_total": 119, "lines_kept": 51, "lines_dropped": 68, "trigger_kept": true, "ctx_tokens": 1431, "budget": 1432, "viol_channels": ["EPS_CELL4_V", "EPS_BATT_V"]}
+{"win": "W049", "stage": "represent", "ms": 34.57, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1732, "headroom": 60, "k": 3, "bm25_top": 20.843, "bm25_margin": 14.921, "prompt_tokens_model": 1732}
+{"win": "W049", "stage": "infer", "ms": 8332.808, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 115, "finish": "stop", "ms_prompt": 4761.754, "ms_decode": 2982.682}
+{"win": "W049", "stage": "postprocess", "ms": 0.076, "n_evidence": 6, "proc": "PROC-EPS-012B"}
+{"win": "W049", "stage": "policy", "ms": 0.144, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W049", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 796}
+{"win": "W050", "stage": "validate", "ms": 8.634, "contract": "window_v1", "tlm_in": 4634, "log_in": 50, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W050", "stage": "transform", "ms": 442.905, "contract": "ctx_v1", "lines_total": 44, "lines_kept": 44, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1390, "budget": 1432, "viol_channels": ["EPS_PL_I", "EPS_BATT_V"]}
+{"win": "W050", "stage": "represent", "ms": 34.654, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1690, "headroom": 102, "k": 3, "bm25_top": 22.727, "bm25_margin": 14.825, "prompt_tokens_model": 1690}
+{"win": "W050", "stage": "infer", "ms": 7396.068, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 97, "finish": "stop", "ms_prompt": 4478.816, "ms_decode": 2429.917}
+{"win": "W050", "stage": "postprocess", "ms": 0.049, "n_evidence": 6, "proc": "PROC-EPS-012C"}
+{"win": "W050", "stage": "policy", "ms": 0.105, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W050", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 769}
+{"win": "W051", "stage": "validate", "ms": 7.995, "contract": "window_v1", "tlm_in": 4634, "log_in": 107, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W051", "stage": "transform", "ms": 953.432, "contract": "ctx_v1", "lines_total": 99, "lines_kept": 48, "lines_dropped": 51, "trigger_kept": true, "ctx_tokens": 1422, "budget": 1432, "viol_channels": ["EPS_BATT_V"]}
+{"win": "W051", "stage": "represent", "ms": 29.245, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1723, "headroom": 69, "k": 3, "bm25_top": 5.997, "bm25_margin": 0.075, "prompt_tokens_model": 1723}
+{"win": "W051", "stage": "infer", "ms": 7489.049, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 89, "finish": "stop", "ms_prompt": 4722.599, "ms_decode": 2319.396}
+{"win": "W051", "stage": "postprocess", "ms": 0.081, "n_evidence": 6, "proc": "NONE"}
+{"win": "W051", "stage": "policy", "ms": 0.108, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W051", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 750}
+{"win": "W052", "stage": "validate", "ms": 8.846, "contract": "window_v1", "tlm_in": 4634, "log_in": 71, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W052", "stage": "transform", "ms": 579.423, "contract": "ctx_v1", "lines_total": 62, "lines_kept": 46, "lines_dropped": 16, "trigger_kept": true, "ctx_tokens": 1431, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W052", "stage": "represent", "ms": 57.898, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1709, "headroom": 83, "k": 3, "bm25_top": 19.355, "bm25_margin": 12.436, "prompt_tokens_model": 1709}
+{"win": "W052", "stage": "infer", "ms": 7488.936, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 90, "finish": "stop", "ms_prompt": 4681.661, "ms_decode": 2271.219}
+{"win": "W052", "stage": "postprocess", "ms": 0.044, "n_evidence": 6, "proc": "PROC-TCS-004A"}
+{"win": "W052", "stage": "policy", "ms": 0.102, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W052", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 705}
+{"win": "W053", "stage": "validate", "ms": 7.995, "contract": "window_v1", "tlm_in": 4634, "log_in": 113, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W053", "stage": "transform", "ms": 912.138, "contract": "ctx_v1", "lines_total": 104, "lines_kept": 53, "lines_dropped": 51, "trigger_kept": true, "ctx_tokens": 1421, "budget": 1432, "viol_channels": ["EPS_BATT_T"]}
+{"win": "W053", "stage": "represent", "ms": 44.966, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1699, "headroom": 93, "k": 3, "bm25_top": 21.648, "bm25_margin": 15.0, "prompt_tokens_model": 1699}
+{"win": "W053", "stage": "infer", "ms": 7405.711, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 100, "finish": "stop", "ms_prompt": 4447.999, "ms_decode": 2548.746}
+{"win": "W053", "stage": "postprocess", "ms": 0.045, "n_evidence": 6, "proc": "PROC-TCS-004B"}
+{"win": "W053", "stage": "policy", "ms": 0.078, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W053", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 767}
+{"win": "W054", "stage": "validate", "ms": 6.889, "contract": "window_v1", "tlm_in": 4634, "log_in": 93, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W054", "stage": "transform", "ms": 886.494, "contract": "ctx_v1", "lines_total": 86, "lines_kept": 55, "lines_dropped": 31, "trigger_kept": true, "ctx_tokens": 1431, "budget": 1432, "viol_channels": ["ADCS_RW3_I", "ADCS_ATT_ERR"]}
+{"win": "W054", "stage": "represent", "ms": 48.668, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1719, "headroom": 73, "k": 3, "bm25_top": 21.303, "bm25_margin": 13.358, "prompt_tokens_model": 1719}
+{"win": "W054", "stage": "infer", "ms": 7713.346, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 102, "finish": "stop", "ms_prompt": 4687.461, "ms_decode": 2638.727}
+{"win": "W054", "stage": "postprocess", "ms": 0.067, "n_evidence": 6, "proc": "PROC-ADCS-021A"}
+{"win": "W054", "stage": "policy", "ms": 2.464, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": false}, "conf": "LOW"}
+{"win": "W054", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["GROUNDING"], "bytes": 1000}
+{"win": "W055", "stage": "validate", "ms": 10.911, "contract": "window_v1", "tlm_in": 4634, "log_in": 55, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W055", "stage": "transform", "ms": 388.796, "contract": "ctx_v1", "lines_total": 45, "lines_kept": 44, "lines_dropped": 1, "trigger_kept": true, "ctx_tokens": 1409, "budget": 1432, "viol_channels": ["ADCS_ATT_ERR"]}
+{"win": "W055", "stage": "represent", "ms": 28.332, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1707, "headroom": 85, "k": 3, "bm25_top": 19.6, "bm25_margin": 11.491, "prompt_tokens_model": 1707}
+{"win": "W055", "stage": "infer", "ms": 7340.605, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 87, "finish": "stop", "ms_prompt": 4709.94, "ms_decode": 2184.392}
+{"win": "W055", "stage": "postprocess", "ms": 0.051, "n_evidence": 6, "proc": "PROC-ADCS-021B"}
+{"win": "W055", "stage": "policy", "ms": 4.028, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": false}, "conf": "LOW"}
+{"win": "W055", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["GROUNDING"], "bytes": 989}
+{"win": "W056", "stage": "validate", "ms": 6.554, "contract": "window_v1", "tlm_in": 4634, "log_in": 49, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W056", "stage": "transform", "ms": 453.731, "contract": "ctx_v1", "lines_total": 41, "lines_kept": 41, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1270, "budget": 1432, "viol_channels": []}
+{"win": "W056", "stage": "represent", "ms": 47.349, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1542, "headroom": 250, "k": 3, "bm25_top": 17.617, "bm25_margin": 6.419, "prompt_tokens_model": 1542}
+{"win": "W056", "stage": "infer", "ms": 6682.108, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 88, "finish": "stop", "ms_prompt": 4092.933, "ms_decode": 2213.108}
+{"win": "W056", "stage": "postprocess", "ms": 0.041, "n_evidence": 6, "proc": "PROC-CDH-010A"}
+{"win": "W056", "stage": "policy", "ms": 0.08, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W056", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 724}
+{"win": "W057", "stage": "validate", "ms": 7.46, "contract": "window_v1", "tlm_in": 4634, "log_in": 49, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W057", "stage": "transform", "ms": 426.535, "contract": "ctx_v1", "lines_total": 40, "lines_kept": 40, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1264, "budget": 1432, "viol_channels": ["CDH_CPU_LOAD"]}
+{"win": "W057", "stage": "represent", "ms": 33.854, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1505, "headroom": 287, "k": 2, "bm25_top": 18.994, "bm25_margin": 10.593, "prompt_tokens_model": 1505}
+{"win": "W057", "stage": "infer", "ms": 6345.576, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 80, "finish": "stop", "ms_prompt": 3859.894, "ms_decode": 2056.191}
+{"win": "W057", "stage": "postprocess", "ms": 0.047, "n_evidence": 6, "proc": "PROC-CDH-010B"}
+{"win": "W057", "stage": "policy", "ms": 0.091, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W057", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 748}
+{"win": "W058", "stage": "validate", "ms": 11.185, "contract": "window_v1", "tlm_in": 4634, "log_in": 56, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W058", "stage": "transform", "ms": 257.628, "contract": "ctx_v1", "lines_total": 41, "lines_kept": 41, "lines_dropped": 0, "trigger_kept": true, "ctx_tokens": 1294, "budget": 1432, "viol_channels": ["COM_PA_T"]}
+{"win": "W058", "stage": "represent", "ms": 53.644, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1530, "headroom": 262, "k": 2, "bm25_top": 20.482, "bm25_margin": 18.171, "prompt_tokens_model": 1530}
+{"win": "W058", "stage": "infer", "ms": 6763.951, "backend": "llama-server", "contract": "rawout_v1", "out_tokens": 93, "finish": "stop", "ms_prompt": 3981.899, "ms_decode": 2347.164}
+{"win": "W058", "stage": "postprocess", "ms": 0.046, "n_evidence": 6, "proc": "PROC-COM-003A"}
+{"win": "W058", "stage": "policy", "ms": 0.077, "gates": {"retrieval": true, "bytes": true, "coverage": true, "grounding": true}, "conf": "OK"}
+{"win": "W058", "stage": "output", "contract": "digest_v1", "conf": "OK", "why": [], "bytes": 710}
+{"win": "W059", "stage": "validate", "ms": 9.003, "contract": "window_v1", "tlm_in": 4634, "log_in": 117, "tlm_dropped": {"out_of_physical_range": 0}, "quarantined": []}
+{"win": "W059", "stage": "transform", "ms": 1073.002, "contract": "ctx_v1", "lines_total": 104, "lines_kept": 58, "lines_dropped": 46, "trigger_kept": true, "ctx_tokens": 1418, "budget": 1432, "viol_channels": []}
+{"win": "W059", "stage": "represent", "ms": 49.183, "contract": "prompt_v1", "tokenizer": "tok:890860753b58", "prompt_tokens": 1700, "headroom": 92, "k": 3, "bm25_top": 3.23, "bm25_margin": 0.657, "prompt_tokens_model": 1700}
+{"win": "W059", "stage": "output", "contract": "digest_v1", "conf": "LOW", "why": ["RETRIEVAL"], "bytes": 1001}

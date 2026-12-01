@@ -1,0 +1,9 @@
+model: Ternary-Bonsai-2-27B-PQ2_0-MTP-dv64k.gguf | runtime: b10755-a5a14eeb
+truth procedure: PROC-TCS-004A
+raw answer: {"evidence":["L021","L022","L038","L039","L040","L008"],"procedure":"PROC-TCS-004A","summary":"TCS_F004 triggered by EPS_BATT_T 18.0->41.3 C; HTR2 commanded OPEN but relay state CLOSED, indicating heater relay mismatch."}
+cited lines: ['L008 TCS WARN HTR1 duty cycle 78%', 'L021 TCS INFO HTR2 command OPEN', 'L022 TCS WARN HTR2 relay state CLOSED, commanded OPEN', 'L038 TLM VIOL EPS_BATT_T 18.0->41.3 C max 41.8 lim 0.00..40.0 viol 40s', 'L039 FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature', 'L040 FDIR INFO TCS_F004 response executed, safing level 1']
+gates: {'retrieval': True, 'bytes': True, 'coverage': True, 'grounding': True}
+summary identifiers not in cited lines: []
+summary numbers not in cited lines: []
+summary names fault id or subsystem: True
+final output: {"conf": "OK", "proc": "PROC-TCS-004A"}

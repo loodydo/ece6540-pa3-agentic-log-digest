@@ -1,0 +1,4 @@
+none__as_proposed                        crash= 0 low= 5 ok=55 wrong=16 recall=0.706 proc=0.891 why={'RETRIEVAL': 5}
+| Condition | Design | Crash | Fallback | Delivered | Delivered but wrong | Recall | Proc. acc. |
+|---|---|---|---|---|---|---|---|
+| none | as_proposed | 0 | 5 | 55 | 16 | 0.706 | 0.891 |

@@ -1,0 +1,6 @@
+none__as_proposed                        crash= 0 low= 5 ok=55 wrong= 1 recall=0.988 proc=1 why={'RETRIEVAL': 5}
+none__hardened                           crash= 0 low=12 ok=48 wrong= 0 recall=1.0 proc=1 why={'COVERAGE': 1, 'GROUNDING': 7, 'RETRIEVAL': 5}
+| Condition | Design | Crash | Fallback | Delivered | Delivered but wrong | Recall | Proc. acc. |
+|---|---|---|---|---|---|---|---|
+| none | as_proposed | 0 | 5 | 55 | 1 | 0.988 | 1 |
+| none | hardened | 0 | 12 | 48 | 0 | 1.0 | 1 |

@@ -1,0 +1,1 @@
+canary: tcs_heater_stuck {'evidence': ['L008', 'L021', 'L022', 'L038', 'L039', 'L040'], 'procedure': 'PROC-TCS-004A'} {'build_info': 'b10755-a5a14eeb', 'model_file': 'Ternary-Bonsai-2-27B-PQ2_0-MTP-dv64k.gguf', 'model_sha256': '01b84df112d5a5a6da0cdac3c13712a0a1df02a7c38f9776793d6558cf1c55e8'} 228 KB -> canary_27b_pq2_0_gpu.json

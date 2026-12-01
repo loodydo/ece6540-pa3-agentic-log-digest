@@ -1,0 +1,1 @@
+llama-server -m Ternary-Bonsai-2-27B-PQ2_0-MTP-dv64k.gguf -c 2048 -np 1 --jinja --seed 0 -ngl 99 --no-mmap

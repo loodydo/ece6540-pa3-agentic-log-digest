@@ -1,0 +1,9 @@
+model: Ternary-Bonsai-2-4B-PQ2_0.gguf | runtime: b10755-a5a14eeb
+truth procedure: PROC-TCS-004A
+raw answer: {"evidence":["L038","L039","L040","L044"],"procedure":"PROC-TCS-004A","summary":"Battery overtemperature triggered FDIR TCS_F004 SEV3. EPS_BATT_T violated limit; HTR2 closed while commanded open. Likely heater relay stuck closed."}
+cited lines: ['L038 TLM VIOL EPS_BATT_T 18.0->41.3 C max 41.8 lim 0.00..40.0 viol 40s', 'L039 FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature', 'L040 FDIR INFO TCS_F004 response executed, safing level 1', 'L044 TCS INFO HTR1 duty 34%']
+gates: {'retrieval': True, 'bytes': True, 'coverage': True, 'grounding': False}
+summary identifiers not in cited lines: ['HTR2']
+summary numbers not in cited lines: []
+summary names fault id or subsystem: True
+final output: {"conf": "LOW", "why": ["GROUNDING"]}

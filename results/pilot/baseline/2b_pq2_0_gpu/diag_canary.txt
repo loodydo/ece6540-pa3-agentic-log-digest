@@ -1,0 +1,9 @@
+model: Ternary-Bonsai-2-2B-PQ2_0.gguf | runtime: b10755-a5a14eeb
+truth procedure: PROC-TCS-004A
+raw answer: {"evidence":["L006","L038","L039"],"procedure":"PROC-TCS-004A","summary":"Battery overtemperature triggered by heater relay stuck closed, causing EPS_BATT_T high and HTR2 relay closed while commanded open."}
+cited lines: ['L006 PAY WARN detector temperature 21.9 C above setpoint', 'L038 TLM VIOL EPS_BATT_T 18.0->41.3 C max 41.8 lim 0.00..40.0 viol 40s', 'L039 FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature']
+gates: {'retrieval': True, 'bytes': True, 'coverage': True, 'grounding': False}
+summary identifiers not in cited lines: ['HTR2']
+summary numbers not in cited lines: []
+summary names fault id or subsystem: False
+final output: {"conf": "LOW", "why": ["GROUNDING"]}
