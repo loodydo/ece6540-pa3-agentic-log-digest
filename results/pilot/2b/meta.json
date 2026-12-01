@@ -1,0 +1,39 @@
+{
+ "label": "2b",
+ "model_file": "Ternary-Bonsai-2-2B-PQ2_0.gguf",
+ "build_info": "b10755-a5a14eeb",
+ "server_n_ctx": 16384,
+ "server_defaults": {
+  "temperature": 1.0,
+  "top_k": 20,
+  "top_p": 0.949999988079071,
+  "min_p": 0.0,
+  "presence_penalty": 1.0,
+  "frequency_penalty": 0.0,
+  "repeat_penalty": 1.0,
+  "repeat_last_n": 64
+ },
+ "max_tokens_thinking": 8192,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "windows": [
+  1000,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "line_budget_tokens": 1432,
+ "call_timeout_s": 1800
+}

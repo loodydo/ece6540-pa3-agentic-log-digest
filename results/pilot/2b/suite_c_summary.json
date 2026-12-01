@@ -1,0 +1,33 @@
+{
+ "label": "2b",
+ "model_file": "Ternary-Bonsai-2-2B-PQ2_0.gguf",
+ "build_info": "b10755-a5a14eeb",
+ "design": "as_proposed",
+ "request_fields": [
+  "cache_prompt",
+  "chat_template_kwargs",
+  "frequency_penalty",
+  "presence_penalty",
+  "repeat_penalty",
+  "seed",
+  "temperature"
+ ],
+ "n": 60,
+ "crash": 0,
+ "low": 5,
+ "ok": 55,
+ "ok_wrong": 38,
+ "recall_ok": 0.617,
+ "proc_acc_ok": 0.455,
+ "step_1f": {
+  "n": 60,
+  "crash": 0,
+  "low": 5,
+  "ok": 55,
+  "ok_wrong": 38,
+  "recall_ok": 0.617,
+  "proc_acc_ok": 0.455
+ },
+ "same_as_step_1f": true,
+ "windows_scored_differently": []
+}
