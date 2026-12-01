@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "E08",
+    "tags": [
+      "edge"
+    ],
+    "condition": "cause_before_window",
+    "criteria": "The cell short began before the window, so its BMS line is missing; the digest still names PROC-EPS-012B from the cell 4 telemetry or the imbalance warning.",
+    "input": "windows/E08.json",
+    "expect": {
+      "proc": "PROC-EPS-012B",
+      "cause": [
+        "EPS_CELL4_V",
+        "BMS cell imbalance"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E08\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L001 T-300.0 TLM VIOL EPS_CELL4_V 3.05->3.05 V min 3.04 lim 3.30..4.20 viol 331s\",\"L014 T-229.1 PAY WARN detector temperature 21.9 C above setpoint\",\"L068 T-119.7 COM WARN beacon retry 1\",\"L079 T-068.0 TLM VIOL EPS_BATT_V 25.9->24.8 V min 24.6 lim 25.0..33.6 viol 93s\",\"L088 T-030.0 EPS WARN BMS cell imbalance 0.65 V\",\"L089 T-022.9 CDH INFO HK packet 0x0812 generated seq=7088\",\"L090 T-012.9 CDH INFO HK packet 0x0812 generated seq=7089\",\"L091 T-002.9 CDH INFO HK packet 0x0812 generated seq=7090\",\"L092 T-001.2 EPS INFO MPPT tracking SA1 2.12 A SA2 2.05 A SA3 2.13 A\",\"L093 T+000.0 FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\",\"L094 T+002.0 FDIR INFO EPS_F012 response executed, safing level 1\",\"L095 T+007.1 CDH INFO HK packet 0x0812 generated seq=7091\",\"L096 T+012.2 COM INFO downlink queue depth 3\",\"L097 T+017.1 CDH INFO HK packet 0x0812 generated seq=7092\",\"L098 T+019.2 TCS INFO HTR1 duty 23%\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":false},\"llm_enabled\":false,\"runtime_build\":10831,\"build_info\":\"b10831-9d9efeadb\",\"model_file\":\"Ternary-Bonsai-2-2B-PQ2_0.gguf\",\"canary\":\"canary_bonsai2_2b_pq2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"E08\",\"stage\":\"validate\",\"ms\":2.784,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":109,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"E08\",\"stage\":\"transform\",\"ms\":30.702,\"contract\":\"ctx_v1\",\"lines_total\":100,\"lines_kept\":50,\"lines_dropped\":50,\"trigger_kept\":true,\"ctx_tokens\":1426,\"budget\":1432,\"viol_channels\":[\"EPS_CELL4_V\",\"EPS_BATT_V\"]}\n{\"win\":\"E08\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1011}\n",
+    "exit_code": 0,
+    "latency_s": 0.271,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1011 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['EPS_CELL4_V', 'BMS cell imbalance'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import struct
 import time
 import urllib.error
 import zlib
+from pathlib import Path
 
 import numpy as np
 
@@ -38,6 +39,12 @@ class Backend:
     name = "base"
     runtime_build = 0
     model_meta: dict = {}
+    model_file_name: str | None = None
+
+    @property
+    def build_info(self) -> str:
+        """Runtime identity as llama-server reports it ("b<build>-<commit>")."""
+        return f"b{self.runtime_build}-emulated"
 
     @property
     def fingerprint(self) -> str:
@@ -195,12 +202,18 @@ class ServerBackend(Backend):
                  model_file: str | None = None):
         self.url = url.rstrip("/")
         props = _get_json(self.url + "/props")
-        build = str(props.get("build_info", "b0")).lstrip("b").split("-")[0]
+        self._build_info = str(props.get("build_info", "b0"))
+        build = self._build_info.lstrip("b").split("-")[0]
         self.runtime_build = int(build) if build.isdigit() else 0
+        self.model_file_name = Path(model_file or props.get("model_path", "") or "?").name
         self.model_meta = model_meta if model_meta is not None else \
             gguf_meta(model_file or props.get("model_path", ""))
         self.tokenizer = ServerTokenizer(self.url)
         self.seed = seed
+
+    @property
+    def build_info(self) -> str:
+        return self._build_info
 
     def count_prompt(self, prompt) -> int:
         tmpl = _post_json(self.url + "/apply-template", {

@@ -1,0 +1,7 @@
+{
+  "notes": "Held-out evaluation of the log-digest pipeline with the rule-based stand-in model (no server needed). Paths are relative to this file.",
+  "command": "python run_case.py --trace {input}",
+  "cases": "cases.jsonl",
+  "checks_module": "checks.py",
+  "timeout_s": 600
+}

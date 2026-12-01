@@ -1,0 +1,155 @@
+{
+  "case": {
+    "id": "N04",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-TCS-004A that cites the HTR2 relay closed-while-commanded-open line.",
+    "input": "windows/N04.json",
+    "expect": {
+      "proc": "PROC-TCS-004A",
+      "cause": [
+        "HTR2 relay state CLOSED"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-TCS-004A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N04\",\"fault\":\"TCS_F004\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L013 T-238.2 TCS WARN HTR2 relay state CLOSED, commanded OPEN\",\"L021 T-192.0 TCS WARN HTR1 duty cycle 78%\",\"L027 T-161.5 CDH WARN SD card write latency 48 ms\",\"L049 T-027.3 TCS INFO HTR1 duty 28%\",\"L050 T-021.4 CDH INFO HK packet 0x0812 generated seq=8058\",\"L051 T-012.0 EPS INFO MPPT tracking SA1 2.14 A SA2 2.04 A SA3 2.12 A\",\"L052 T-011.4 CDH INFO HK packet 0x0812 generated seq=8059\",\"L053 T-003.0 TLM VIOL EPS_BATT_T 17.9->40.5 C max 40.9 lim 0.00..40.0 viol 34s\",\"L054 T-001.4 CDH INFO HK packet 0x0812 generated seq=8060\",\"L055 T+000.0 FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature\",\"L056 T+002.0 FDIR INFO TCS_F004 response executed, safing level 1\",\"L057 T+008.6 CDH INFO HK packet 0x0812 generated seq=8061\",\"L058 T+018.0 EPS INFO MPPT tracking SA1 2.16 A SA2 2.03 A SA3 2.10 A\",\"L059 T+018.6 CDH INFO HK packet 0x0812 generated seq=8062\",\"L060 T+025.7 COM INFO downlink queue depth 2\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":false},\"llm_enabled\":false,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-4B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_4b_q2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N04\",\"stage\":\"validate\",\"ms\":2.724,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":72,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N04\",\"stage\":\"transform\",\"ms\":18.252,\"contract\":\"ctx_v1\",\"lines_total\":61,\"lines_kept\":45,\"lines_dropped\":16,\"trigger_kept\":true,\"ctx_tokens\":1421,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"N04\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1006}\n",
+    "exit_code": 0,
+    "latency_s": 0.254,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1006 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['HTR2 relay state CLOSED'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

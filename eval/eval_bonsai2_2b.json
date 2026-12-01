@@ -1,0 +1,7 @@
+{
+  "notes": "Bonsai 2 2B, Q2_0 GGUF, upstream llama.cpp. Start first: llama-server -m Ternary-Bonsai-2-2B-Q2_0.gguf -c 2048 --jinja --port 8080, then qualify: python -m sim.make_canary --server http://127.0.0.1:8080 --model-file <gguf> --out canary_bonsai2_2b_q2_0.json",
+  "command": "python run_case.py --server http://127.0.0.1:8080 --canary canary_bonsai2_2b_q2_0.json --trace {input}",
+  "cases": "cases.jsonl",
+  "checks_module": "checks.py",
+  "timeout_s": 1800
+}

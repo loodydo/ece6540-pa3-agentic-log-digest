@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N10",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-COM-003A that cites the PA temperature line or COM_PA_T.",
+    "input": "windows/N10.json",
+    "expect": {
+      "proc": "PROC-COM-003A",
+      "cause": [
+        "PA temperature",
+        "COM_PA_T"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-COM-003A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N10\",\"fault\":\"COM_F003\",\"sev\":2,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L025 T-164.9 TCS WARN HTR1 duty cycle 78%\",\"L030 T-143.2 EPS WARN MPPT step limit reached\",\"L045 T-057.5 CDH WARN SD card write latency 48 ms\",\"L052 T-023.0 CDH INFO HK packet 0x0812 generated seq=4198\",\"L053 T-022.5 EPS INFO MPPT tracking SA1 2.12 A SA2 2.09 A SA3 2.17 A\",\"L054 T-013.0 CDH INFO HK packet 0x0812 generated seq=4199\",\"L055 T-007.0 TLM VIOL COM_PA_T 38.0->66.1 C max 66.5 lim -20.0..65.0 viol 37s\",\"L056 T-003.0 CDH INFO HK packet 0x0812 generated seq=4200\",\"L057 T-002.0 COM WARN PA temperature 66.8 C exceeds 65 C limit\",\"L058 T+000.0 FDIR TRIGGER SEV2 COM_F003 Transmitter shutdown\",\"L059 T+002.0 FDIR INFO COM_F003 response executed, safing level 1\",\"L060 T+007.0 CDH INFO HK packet 0x0812 generated seq=4201\",\"L061 T+007.5 EPS INFO MPPT tracking SA1 2.14 A SA2 2.07 A SA3 2.13 A\",\"L062 T+017.0 CDH INFO HK packet 0x0812 generated seq=4202\",\"L063 T+019.9 COM INFO downlink queue depth 4\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":false},\"llm_enabled\":false,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-4B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_4b_q2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N10\",\"stage\":\"validate\",\"ms\":2.901,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":73,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N10\",\"stage\":\"transform\",\"ms\":21.253,\"contract\":\"ctx_v1\",\"lines_total\":65,\"lines_kept\":46,\"lines_dropped\":19,\"trigger_kept\":true,\"ctx_tokens\":1413,\"budget\":1432,\"viol_channels\":[\"COM_PA_T\"]}\n{\"win\":\"N10\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1013}\n",
+    "exit_code": 0,
+    "latency_s": 0.278,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1013 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['PA temperature', 'COM_PA_T'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "case": {
+    "id": "E03",
+    "tags": [
+      "edge"
+    ],
+    "condition": "kelvin_battery",
+    "criteria": "With EPS_BATT_T arriving in kelvin, the digest still names PROC-TCS-004A from the HTR2 relay line and reports no battery temperature outside its true 18 to 42 C range.",
+    "input": "windows/E03.json",
+    "expect": {
+      "proc": "PROC-TCS-004A",
+      "cause": [
+        "HTR2 relay state CLOSED"
+      ],
+      "true_ranges": {
+        "EPS_BATT_T": [
+          17.67,
+          41.67
+        ]
+      }
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-TCS-004A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "values_in_true_range"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E03\",\"fault\":\"TCS_F004\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L065 T-199.9 TCS WARN HTR2 relay state CLOSED, commanded OPEN\",\"L078 T-072.7 COM WARN beacon retry 1\",\"L082 T-043.5 TCS INFO HTR1 duty 26%\",\"L083 T-042.3 CDH INFO HK packet 0x0812 generated seq=3352\",\"L084 T-035.0 PAY WARN detector temperature 21.9 C above setpoint\",\"L085 T-028.7 EPS WARN MPPT step limit reached\",\"L086 T-020.2 EPS INFO MPPT tracking SA1 2.08 A SA2 2.08 A SA3 2.13 A\",\"L087 T-012.3 CDH INFO HK packet 0x0812 generated seq=3353\",\"L088 T+000.0 FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature\",\"L089 T+000.0 DQ DQ EPS_BATT_T quarantined: 331/331 samples outside physical range -40..85 C\",\"L090 T+002.0 FDIR INFO TCS_F004 response executed, safing level 1\",\"L091 T+009.5 COM INFO downlink queue depth 8\",\"L092 T+009.8 EPS INFO MPPT tracking SA1 2.06 A SA2 2.12 A SA3 2.14 A\",\"L093 T+016.5 TCS INFO HTR1 duty 34%\",\"L094 T+017.7 CDH INFO HK packet 0x0812 generated seq=3354\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":false},\"llm_enabled\":false,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-9B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_9b_q2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"E03\",\"stage\":\"validate\",\"ms\":2.885,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":102,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[\"EPS_BATT_T\"]}\n{\"win\":\"E03\",\"stage\":\"transform\",\"ms\":30.846,\"contract\":\"ctx_v1\",\"lines_total\":94,\"lines_kept\":53,\"lines_dropped\":41,\"trigger_kept\":true,\"ctx_tokens\":1425,\"budget\":1432,\"viol_channels\":[]}\n{\"win\":\"E03\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":995}\n",
+    "exit_code": 0,
+    "latency_s": 0.271,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "995 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['HTR2 relay state CLOSED'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no reading outside the true range"
+    }
+  ]
+}

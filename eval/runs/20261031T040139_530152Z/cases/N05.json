@@ -1,0 +1,157 @@
+{
+  "case": {
+    "id": "N05",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-TCS-004B that cites the sun-on-radiator evidence (SUN_SAFE mode change, RAD1 warning or TCS_RAD1_T).",
+    "input": "windows/N05.json",
+    "expect": {
+      "proc": "PROC-TCS-004B",
+      "cause": [
+        "SUN_SAFE",
+        "radiator RAD1",
+        "TCS_RAD1_T"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-TCS-004B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N05\",\"fault\":\"TCS_F004\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L008 T-253.3 ADCS WARN mode change FINE_POINT -> SUN_SAFE (FDIR ADCS_F002)\",\"L013 T-202.0 TLM CHG TCS_RAD1_T 3.94->44.2 C change 40.2\",\"L016 T-193.3 TCS WARN radiator RAD1 temperature rising 0.3 C/s\",\"L026 T-101.7 COM WARN beacon retry 1\",\"L030 T-075.9 TCS INFO HTR1 duty 36%\",\"L035 T-022.9 COM INFO downlink queue depth 8\",\"L036 T-016.6 CDH INFO HK packet 0x0812 generated seq=3967\",\"L037 T-015.9 TCS INFO HTR1 duty 27%\",\"L038 T-012.5 EPS INFO MPPT tracking SA1 2.11 A SA2 2.09 A SA3 2.13 A\",\"L039 T-011.0 TLM VIOL EPS_BATT_T 18.2->41.2 C max 41.5 lim 0.00..40.0 viol 42s\",\"L040 T+000.0 FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature\",\"L041 T+002.0 FDIR INFO TCS_F004 response executed, safing level 1\",\"L042 T+003.4 CDH INFO HK packet 0x0812 generated seq=3968\",\"L043 T+017.5 EPS INFO MPPT tracking SA1 2.07 A SA2 2.13 A SA3 2.07 A\",\"L044 T+023.4 CDH INFO HK packet 0x0812 generated seq=3969\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":false},\"llm_enabled\":false,\"runtime_build\":10831,\"build_info\":\"b10831-9d9efeadb\",\"model_file\":\"Ternary-Bonsai-2-2B-PQ2_0.gguf\",\"canary\":\"canary_bonsai2_2b_pq2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N05\",\"stage\":\"validate\",\"ms\":2.764,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":53,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N05\",\"stage\":\"transform\",\"ms\":15.924,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1431,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"N05\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1004}\n",
+    "exit_code": 0,
+    "latency_s": 0.254,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1004 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['SUN_SAFE', 'radiator RAD1', 'TCS_RAD1_T'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

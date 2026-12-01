@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "E08",
+    "tags": [
+      "edge"
+    ],
+    "condition": "cause_before_window",
+    "criteria": "The cell short began before the window, so its BMS line is missing; the digest still names PROC-EPS-012B from the cell 4 telemetry or the imbalance warning.",
+    "input": "windows/E08.json",
+    "expect": {
+      "proc": "PROC-EPS-012B",
+      "cause": [
+        "EPS_CELL4_V",
+        "BMS cell imbalance"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E08\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-EPS-012B\",\"summary\":\"EPS_F012 SEV3 triggered by EPS_BATT_V 25.9->24.8 V and EPS_CELL4_V 3.05 V; likely cause is battery cell short with BMS cell imbalance 0.65 V.\",\"evidence\":[{\"id\":\"L001\",\"t\":-300.0,\"text\":\"TLM VIOL EPS_CELL4_V 3.05->3.05 V min 3.04 lim 3.30..4.20 viol 331s\"},{\"id\":\"L079\",\"t\":-68.0,\"text\":\"TLM VIOL EPS_BATT_V 25.9->24.8 V min 24.6 lim 25.0..33.6 viol 93s\"},{\"id\":\"L088\",\"t\":-30.0,\"text\":\"EPS WARN BMS cell imbalance 0.65 V\"},{\"id\":\"L093\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\"},{\"id\":\"L094\",\"t\":2.0,\"text\":\"FDIR INFO EPS_F012 response executed, safing level 1\"},{\"id\":\"L095\",\"t\":7.1,\"text\":\"CDH INFO HK packet 0x0812 generated seq=7091\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":2.902,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":14.998,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1350,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":3.842,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1627,\"headroom\":165,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1627}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2039.088,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":90,\"finish\":\"stop\",\"ms_prompt\":693.737,\"ms_decode\":929.801}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.04,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.063,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":715}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-27B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_27b_q2_0_gpu.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"E08\",\"stage\":\"validate\",\"ms\":9.152,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":109,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"E08\",\"stage\":\"transform\",\"ms\":30.57,\"contract\":\"ctx_v1\",\"lines_total\":100,\"lines_kept\":50,\"lines_dropped\":50,\"trigger_kept\":true,\"ctx_tokens\":1426,\"budget\":1432,\"viol_channels\":[\"EPS_CELL4_V\",\"EPS_BATT_V\"]}\n{\"win\":\"E08\",\"stage\":\"represent\",\"ms\":4.55,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1727,\"headroom\":65,\"k\":3,\"bm25_top\":16.335,\"bm25_margin\":10.413,\"prompt_tokens_model\":1727}\n{\"win\":\"E08\",\"stage\":\"infer\",\"ms\":2288.244,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":106,\"finish\":\"stop\",\"ms_prompt\":751.575,\"ms_decode\":1068.745}\n{\"win\":\"E08\",\"stage\":\"postprocess\",\"ms\":0.037,\"n_evidence\":6,\"proc\":\"PROC-EPS-012B\"}\n{\"win\":\"E08\",\"stage\":\"policy\",\"ms\":0.055,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"E08\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":766}\n",
+    "exit_code": 0,
+    "latency_s": 4.632,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "766 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-EPS-012B', expected 'PROC-EPS-012B'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'EPS_CELL4_V'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-EPS-012B backed by 'CELL4'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "cites routine line 'CDH INFO HK packet 0x0812 generated seq=7091'"
+    }
+  ]
+}

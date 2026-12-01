@@ -61,13 +61,13 @@ def make_backend(kind: str, server: str | None, model_file: str | None = None):
 
 
 def run_condition(fault: str, mode: str, suite, server=None, selftest=None, model_file=None,
-                  out: Path = RESULTS) -> dict:
+                  out: Path = RESULTS, canary: str | None = None) -> dict:
     spec = FAULTS[fault]
     base = Config.as_proposed() if mode == "as_proposed" else Config()
     cfg_kw = dict(spec.get("cfg", {}))
     if server:
         cfg_kw.setdefault("budget_tokenizer", "server")
-        cfg_kw["canary"] = "canary_server.json"
+        cfg_kw["canary"] = canary or "canary_server.json"
     if selftest is not None:
         cfg_kw["startup_selftest"] = selftest
     for k, v in cfg_kw.items():
@@ -146,14 +146,17 @@ if __name__ == "__main__":
     ap.add_argument("--server", help="llama-server URL (real model); default: emulation")
     ap.add_argument("--model-file", help="GGUF served by llama-server (for its prism.* metadata)")
     ap.add_argument("--conditions", default="all", help="comma list of fault:mode, or 'all'")
+    ap.add_argument("--canary", help="qualified canary file in data/ (default canary_server.json)")
+    ap.add_argument("--label", help="results subfolder for a server run, e.g. 2b_q2_0 (default: server)")
     args = ap.parse_args()
-    out = RESULTS / "server" if args.server else RESULTS
+    out = RESULTS / "server" / (args.label or "") if args.server else RESULTS
     suite = make_suite(60)
     if args.conditions == "all":
         conds = [(f, m, None) for f in FAULTS for m in ("as_proposed", "hardened")] + [("FI4_runtime", "hardened", False)]
     else:
         conds = [(*c.split(":"), None) for c in args.conditions.split(",")]
-    summaries = [run_condition(f, m, suite, args.server, sel, args.model_file, out) for f, m, sel in conds]
+    summaries = [run_condition(f, m, suite, args.server, sel, args.model_file, out, args.canary)
+                 for f, m, sel in conds]
     for s in summaries:
         print(f"{s['condition']:40s} crash={s['crash']:2d} low={s['low']:2d} ok={s['ok']:2d} "
               f"wrong={s['ok_wrong']:2d} recall={s['recall_ok']} proc={s['proc_acc_ok']} why={s['low_reasons']}")

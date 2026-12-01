@@ -3,7 +3,11 @@
 
 Startup self-test [hardened, FI-3/FI-4] runs before any window is processed:
   tokenizer_pin   the budget tokenizer must split text exactly like the model's tokenizer
-  runtime_compat  a Bonsai 2 file (prism.hadamard.* metadata) needs llama.cpp >= b11555
+  runtime_compat  if the canary was qualified on a real runtime, the server must be exactly
+                  that build serving that model file (configuration pinning). Without such a
+                  record, a Bonsai 2 file (prism.hadamard.* metadata) needs upstream
+                  llama.cpp >= b11555. PrismML's own llama.cpp numbers its builds lower
+                  (prism-b10777) yet runs Bonsai 2, so only a qualification record admits it.
   canary          a stored golden window must reproduce its expected evidence and procedure
 If any check fails, the LLM path is disabled and every window gets the raw excerpt.
 """
@@ -66,23 +70,31 @@ class Pipeline:
     # ------------------------------------------------------------------ startup
     def _selftest(self):
         meta, build = self.backend.model_meta, self.backend.runtime_build
+        path = DATA / self.cfg.canary
+        canary = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        pin = (canary or {}).get("runtime")
+        if pin:     # qualified on the ground: exactly that runtime build and model file
+            runtime_ok = (self.backend.build_info == pin["build_info"]
+                          and pin.get("model_file") in (None, self.backend.model_file_name))
+        else:       # no qualification record: upstream llama.cpp must be new enough
+            runtime_ok = not (any(k.startswith("prism.hadamard") for k in meta) and build < HADAMARD_MIN_BUILD)
         checks = {
             "tokenizer_pin": self.budget_tok.fingerprint == self.backend.fingerprint,
-            "runtime_compat": not (any(k.startswith("prism.hadamard") for k in meta) and build < HADAMARD_MIN_BUILD),
+            "runtime_compat": runtime_ok,
         }
         if all(checks.values()):
-            path = DATA / self.cfg.canary
-            if not path.exists():               # never qualified for this model: fail closed
+            if canary is None:                  # never qualified for this model: fail closed
                 checks["canary"] = False
             else:
-                canary = json.loads(path.read_text(encoding="utf-8"))
                 d = self.run(canary["window"])
                 checks["canary"] = (d["conf"] == "OK" and d["proc"] == canary["expect"]["procedure"]
                                     and [e["id"] for e in d["evidence"]] == canary["expect"]["evidence"])
         self.selftest = checks
         self.llm_ok = all(checks.values())
         self.obs.emit("STARTUP", "selftest", checks=checks, llm_enabled=self.llm_ok,
-                      runtime_build=build, budget_tokenizer=self.budget_tok.fingerprint,
+                      runtime_build=build, build_info=self.backend.build_info,
+                      model_file=self.backend.model_file_name, canary=self.cfg.canary,
+                      budget_tokenizer=self.budget_tok.fingerprint,
                       model_tokenizer=self.backend.fingerprint)
 
     # ------------------------------------------------------------------ per window

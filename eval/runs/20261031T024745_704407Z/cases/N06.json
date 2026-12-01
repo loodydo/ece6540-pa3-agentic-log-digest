@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N06",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-ADCS-021A that cites the reaction wheel 3 evidence (torque saturation or ADCS_RW3_I).",
+    "input": "windows/N06.json",
+    "expect": {
+      "proc": "PROC-ADCS-021A",
+      "cause": [
+        "RW3 torque command saturated",
+        "ADCS_RW3_I"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-ADCS-021A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N06\",\"fault\":\"ADCS_F021\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-ADCS-021A\",\"summary\":\"ADCS_F021 Attitude error exceedance: ADCS RW3 torque command saturated, speed error 600 rpm\",\"evidence\":[{\"id\":\"L045\",\"t\":-235.3,\"text\":\"EPS WARN MPPT step limit reached\"},{\"id\":\"L078\",\"t\":-176.6,\"text\":\"ADCS WARN RW3 torque command saturated, speed error 600 rpm\"},{\"id\":\"L098\",\"t\":-67.0,\"text\":\"TLM VIOL ADCS_RW3_I 0.35->1.69 A max 1.71 lim 0.00..1.20 viol 96s\"},{\"id\":\"L100\",\"t\":-56.0,\"text\":\"TLM VIOL ADCS_ATT_ERR 0.02->0.71 deg max 0.71 lim 0.00..0.50 viol 85s\"},{\"id\":\"L106\",\"t\":-32.0,\"text\":\"TLM CHG ADCS_RW3_SPD 2102->1500 rpm change -603\"},{\"id\":\"L112\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 ADCS_F021 Attitude error exceedance\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":7.887,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":5.353,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1342,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":5.063,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1619,\"headroom\":173,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1619}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2.64,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":69,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.109,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.121,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":692}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":11699,\"build_info\":\"b11699-emulated\",\"model_file\":null,\"canary\":\"canary.json\",\"budget_tokenizer\":\"tok:c7253d377818\",\"model_tokenizer\":\"tok:c7253d377818\"}\n{\"win\":\"N06\",\"stage\":\"validate\",\"ms\":7.261,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":125,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N06\",\"stage\":\"transform\",\"ms\":8.275,\"contract\":\"ctx_v1\",\"lines_total\":118,\"lines_kept\":44,\"lines_dropped\":74,\"trigger_kept\":true,\"ctx_tokens\":1415,\"budget\":1432,\"viol_channels\":[\"ADCS_RW3_I\",\"ADCS_ATT_ERR\"]}\n{\"win\":\"N06\",\"stage\":\"represent\",\"ms\":4.822,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1704,\"headroom\":88,\"k\":3,\"bm25_top\":21.303,\"bm25_margin\":13.358,\"prompt_tokens_model\":1704}\n{\"win\":\"N06\",\"stage\":\"infer\",\"ms\":2.55,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":76,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"N06\",\"stage\":\"postprocess\",\"ms\":0.064,\"n_evidence\":6,\"proc\":\"PROC-ADCS-021A\"}\n{\"win\":\"N06\",\"stage\":\"policy\",\"ms\":0.128,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N06\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":739}\n",
+    "exit_code": 0,
+    "latency_s": 8.724,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "739 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-ADCS-021A', expected 'PROC-ADCS-021A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'RW3 torque command saturated'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-ADCS-021A backed by 'RW3'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

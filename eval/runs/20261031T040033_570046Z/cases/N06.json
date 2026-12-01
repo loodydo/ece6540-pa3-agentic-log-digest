@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N06",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-ADCS-021A that cites the reaction wheel 3 evidence (torque saturation or ADCS_RW3_I).",
+    "input": "windows/N06.json",
+    "expect": {
+      "proc": "PROC-ADCS-021A",
+      "cause": [
+        "RW3 torque command saturated",
+        "ADCS_RW3_I"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-ADCS-021A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N06\",\"fault\":\"ADCS_F021\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L045 T-235.3 EPS WARN MPPT step limit reached\",\"L078 T-176.6 ADCS WARN RW3 torque command saturated, speed error 600 rpm\",\"L098 T-067.0 TLM VIOL ADCS_RW3_I 0.35->1.69 A max 1.71 lim 0.00..1.20 viol 96s\",\"L100 T-056.0 TLM VIOL ADCS_ATT_ERR 0.02->0.71 deg max 0.71 lim 0.00..0.50 viol 85s\",\"L106 T-032.0 TLM CHG ADCS_RW3_SPD 2102->1500 rpm change -603\",\"L109 T-011.5 CDH INFO HK packet 0x0812 generated seq=2151\",\"L110 T-010.6 EPS INFO MPPT tracking SA1 2.12 A SA2 2.10 A SA3 2.07 A\",\"L111 T-001.5 CDH INFO HK packet 0x0812 generated seq=2152\",\"L112 T+000.0 FDIR TRIGGER SEV3 ADCS_F021 Attitude error exceedance\",\"L113 T+002.0 FDIR INFO ADCS_F021 response executed, safing level 1\",\"L114 T+008.5 CDH INFO HK packet 0x0812 generated seq=2153\",\"L115 T+018.5 CDH INFO HK packet 0x0812 generated seq=2154\",\"L116 T+019.4 EPS INFO MPPT tracking SA1 2.05 A SA2 2.07 A SA3 2.11 A\",\"L117 T+020.5 COM INFO downlink queue depth 0\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":false},\"llm_enabled\":false,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-4B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_4b_q2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N06\",\"stage\":\"validate\",\"ms\":2.708,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":125,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N06\",\"stage\":\"transform\",\"ms\":36.052,\"contract\":\"ctx_v1\",\"lines_total\":118,\"lines_kept\":44,\"lines_dropped\":74,\"trigger_kept\":true,\"ctx_tokens\":1418,\"budget\":1432,\"viol_channels\":[\"ADCS_RW3_I\",\"ADCS_ATT_ERR\"]}\n{\"win\":\"N06\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1024}\n",
+    "exit_code": 0,
+    "latency_s": 0.269,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1024 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['RW3 torque command saturated', 'ADCS_RW3_I'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N07",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-ADCS-021B that cites the star tracker loss (STR1 no valid solution or fallback to SUN_SENSOR).",
+    "input": "windows/N07.json",
+    "expect": {
+      "proc": "PROC-ADCS-021B",
+      "cause": [
+        "STR1 no valid solution",
+        "fallback to SUN_SENSOR"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-ADCS-021B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N07\",\"fault\":\"ADCS_F021\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L007 T-259.5 COM WARN beacon retry 1\",\"L030 T-138.0 ADCS WARN STR1 no valid solution (sun exclusion 18.2 deg)\",\"L076 T-062.5 ADCS WARN magnetometer saturation flag (transient) [x9 over 16s]\",\"L081 T-037.0 TLM VIOL ADCS_ATT_ERR 0.02->0.68 deg max 0.69 lim 0.00..0.50 viol 68s\",\"L083 T-018.7 CDH INFO HK packet 0x0812 generated seq=5604\",\"L084 T-013.6 COM INFO downlink queue depth 0\",\"L085 T-011.1 EPS INFO MPPT tracking SA1 2.11 A SA2 2.08 A SA3 2.09 A\",\"L086 T-008.7 CDH INFO HK packet 0x0812 generated seq=5605\",\"L087 T-006.6 TCS INFO HTR1 duty 20%\",\"L088 T+000.0 FDIR TRIGGER SEV3 ADCS_F021 Attitude error exceedance\",\"L089 T+001.3 CDH INFO HK packet 0x0812 generated seq=5606\",\"L090 T+002.0 FDIR INFO ADCS_F021 response executed, safing level 1\",\"L091 T+011.3 CDH INFO HK packet 0x0812 generated seq=5607\",\"L092 T+018.9 EPS INFO MPPT tracking SA1 2.13 A SA2 2.04 A SA3 2.13 A\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":false},\"llm_enabled\":false,\"runtime_build\":10831,\"build_info\":\"b10831-9d9efeadb\",\"model_file\":\"Ternary-Bonsai-2-2B-PQ2_0.gguf\",\"canary\":\"canary_bonsai2_2b_pq2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N07\",\"stage\":\"validate\",\"ms\":2.724,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":109,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N07\",\"stage\":\"transform\",\"ms\":28.06,\"contract\":\"ctx_v1\",\"lines_total\":93,\"lines_kept\":53,\"lines_dropped\":40,\"trigger_kept\":true,\"ctx_tokens\":1431,\"budget\":1432,\"viol_channels\":[\"ADCS_ATT_ERR\"]}\n{\"win\":\"N07\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":987}\n",
+    "exit_code": 0,
+    "latency_s": 0.266,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "987 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['STR1 no valid solution', 'fallback to SUN_SENSOR'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N10",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-COM-003A that cites the PA temperature line or COM_PA_T.",
+    "input": "windows/N10.json",
+    "expect": {
+      "proc": "PROC-COM-003A",
+      "cause": [
+        "PA temperature",
+        "COM_PA_T"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-COM-003A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N10\",\"fault\":\"COM_F003\",\"sev\":2,\"conf\":\"OK\",\"proc\":\"PROC-COM-003A\",\"summary\":\"COM_F003 Transmitter shutdown: COM PA temperature 66.8 C exceeds 65 C limit\",\"evidence\":[{\"id\":\"L025\",\"t\":-164.9,\"text\":\"TCS WARN HTR1 duty cycle 78%\"},{\"id\":\"L030\",\"t\":-143.2,\"text\":\"EPS WARN MPPT step limit reached\"},{\"id\":\"L045\",\"t\":-57.5,\"text\":\"CDH WARN SD card write latency 48 ms\"},{\"id\":\"L055\",\"t\":-7.0,\"text\":\"TLM VIOL COM_PA_T 38.0->66.1 C max 66.5 lim -20.0..65.0 viol 37s\"},{\"id\":\"L057\",\"t\":-2.0,\"text\":\"COM WARN PA temperature 66.8 C exceeds 65 C limit\"},{\"id\":\"L058\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV2 COM_F003 Transmitter shutdown\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":7.093,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":5.537,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1342,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":5.288,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1619,\"headroom\":173,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1619}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2.772,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":69,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.075,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.17,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":692}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":11699,\"build_info\":\"b11699-emulated\",\"model_file\":null,\"canary\":\"canary.json\",\"budget_tokenizer\":\"tok:c7253d377818\",\"model_tokenizer\":\"tok:c7253d377818\"}\n{\"win\":\"N10\",\"stage\":\"validate\",\"ms\":5.628,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":73,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N10\",\"stage\":\"transform\",\"ms\":6.493,\"contract\":\"ctx_v1\",\"lines_total\":65,\"lines_kept\":47,\"lines_dropped\":18,\"trigger_kept\":true,\"ctx_tokens\":1430,\"budget\":1432,\"viol_channels\":[\"COM_PA_T\"]}\n{\"win\":\"N10\",\"stage\":\"represent\",\"ms\":4.554,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1626,\"headroom\":166,\"k\":1,\"bm25_top\":20.482,\"bm25_margin\":null,\"prompt_tokens_model\":1626}\n{\"win\":\"N10\",\"stage\":\"infer\",\"ms\":2.534,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":72,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"N10\",\"stage\":\"postprocess\",\"ms\":0.073,\"n_evidence\":6,\"proc\":\"PROC-COM-003A\"}\n{\"win\":\"N10\",\"stage\":\"policy\",\"ms\":0.083,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N10\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":650}\n",
+    "exit_code": 0,
+    "latency_s": 9.102,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "650 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-COM-003A', expected 'PROC-COM-003A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'PA temperature'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-COM-003A backed by 'PA temperature'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

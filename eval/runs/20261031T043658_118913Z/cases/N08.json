@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N08",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-CDH-010A that cites the EDAC uncorrectable error or the MEM_ERR reset cause.",
+    "input": "windows/N08.json",
+    "expect": {
+      "proc": "PROC-CDH-010A",
+      "cause": [
+        "EDAC uncorrectable",
+        "MEM_ERR"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-CDH-010A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N08\",\"fault\":\"CDH_F010\",\"sev\":4,\"conf\":\"OK\",\"proc\":\"PROC-CDH-010A\",\"summary\":\"CDH processor reset triggered by EDAC uncorrectable error at 0x4002A1C0 and reset cause MEM_ERR, likely a single event upset.\",\"evidence\":[{\"id\":\"L055\",\"t\":-3.0,\"text\":\"CDH ERR EDAC uncorrectable error at 0x4002A1C0\"},{\"id\":\"L056\",\"t\":-1.0,\"text\":\"CDH WARN reset cause MEM_ERR, boot count 412\"},{\"id\":\"L057\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV4 CDH_F010 Unexpected processor reset\"},{\"id\":\"L058\",\"t\":0.0,\"text\":\"TLM CHG CDH_CPU_LOAD 41.4->0.11 % change -41.3\"},{\"id\":\"L059\",\"t\":2.0,\"text\":\"FDIR INFO CDH_F010 response executed, safing level 1\"},{\"id\":\"L060\",\"t\":4.7,\"text\":\"CDH INFO HK packet 0x0812 generated seq=2693\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":2.78,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":15.143,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1350,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":4.207,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1627,\"headroom\":165,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1627}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2207.989,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":90,\"finish\":\"stop\",\"ms_prompt\":691.782,\"ms_decode\":904.632}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.04,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.055,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":715}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-27B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_27b_q2_0_gpu.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N08\",\"stage\":\"validate\",\"ms\":2.05,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":75,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N08\",\"stage\":\"transform\",\"ms\":19.865,\"contract\":\"ctx_v1\",\"lines_total\":63,\"lines_kept\":47,\"lines_dropped\":16,\"trigger_kept\":true,\"ctx_tokens\":1426,\"budget\":1432,\"viol_channels\":[]}\n{\"win\":\"N08\",\"stage\":\"represent\",\"ms\":4.022,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1699,\"headroom\":93,\"k\":3,\"bm25_top\":17.617,\"bm25_margin\":6.419,\"prompt_tokens_model\":1699}\n{\"win\":\"N08\",\"stage\":\"infer\",\"ms\":2065.24,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":88,\"finish\":\"stop\",\"ms_prompt\":828.568,\"ms_decode\":897.692}\n{\"win\":\"N08\",\"stage\":\"postprocess\",\"ms\":0.038,\"n_evidence\":6,\"proc\":\"PROC-CDH-010A\"}\n{\"win\":\"N08\",\"stage\":\"policy\",\"ms\":0.107,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N08\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":721}\n",
+    "exit_code": 0,
+    "latency_s": 4.565,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "721 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-CDH-010A', expected 'PROC-CDH-010A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'EDAC uncorrectable'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-CDH-010A backed by 'EDAC'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "cites routine line 'CDH INFO HK packet 0x0812 generated seq=2693'"
+    }
+  ]
+}

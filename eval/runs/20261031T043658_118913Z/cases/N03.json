@@ -1,0 +1,157 @@
+{
+  "case": {
+    "id": "N03",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-EPS-012C that cites the payload overcurrent evidence (load current, LCL7 trip or EPS_PL_I).",
+    "input": "windows/N03.json",
+    "expect": {
+      "proc": "PROC-EPS-012C",
+      "cause": [
+        "payload load current 5.6 A",
+        "LCL7 (PAYLOAD) overcurrent trip",
+        "EPS_PL_I"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012C"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N03\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-EPS-012C\",\"summary\":\"EPS_BATT_V dropped to 24.7 V and EPS_PL_I reached 5.64 A, triggering SEV3 EPS_F012 Battery undervoltage and LCL7 overcurrent trip.\",\"evidence\":[{\"id\":\"L063\",\"t\":-81.0,\"text\":\"TLM VIOL EPS_PL_I 1.75->5.64 A max 5.75 lim 0.00..4.00 viol 112s\"},{\"id\":\"L065\",\"t\":-78.2,\"text\":\"EPS WARN payload load current 5.6 A above LCL7 warning level\"},{\"id\":\"L066\",\"t\":-62.0,\"text\":\"TLM CHG EPS_BATT_I 1.46->-6.53 A change -7.99\"},{\"id\":\"L073\",\"t\":-6.0,\"text\":\"TLM VIOL EPS_BATT_V 29.6->24.7 V min 24.6 lim 25.0..33.6 viol 37s\"},{\"id\":\"L075\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\"},{\"id\":\"L076\",\"t\":1.0,\"text\":\"EPS ERR LCL7 (PAYLOAD) overcurrent trip\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":2.786,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":14.276,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1350,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":3.626,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1627,\"headroom\":165,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1627}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2020.848,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":90,\"finish\":\"stop\",\"ms_prompt\":682.018,\"ms_decode\":906.226}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.04,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.058,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":715}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-27B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_27b_q2_0_gpu.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N03\",\"stage\":\"validate\",\"ms\":2.066,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":88,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N03\",\"stage\":\"transform\",\"ms\":24.245,\"contract\":\"ctx_v1\",\"lines_total\":80,\"lines_kept\":50,\"lines_dropped\":30,\"trigger_kept\":true,\"ctx_tokens\":1431,\"budget\":1432,\"viol_channels\":[\"EPS_PL_I\",\"EPS_BATT_V\"]}\n{\"win\":\"N03\",\"stage\":\"represent\",\"ms\":4.157,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1732,\"headroom\":60,\"k\":3,\"bm25_top\":22.727,\"bm25_margin\":14.825,\"prompt_tokens_model\":1732}\n{\"win\":\"N03\",\"stage\":\"infer\",\"ms\":2255.197,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":96,\"finish\":\"stop\",\"ms_prompt\":761.989,\"ms_decode\":997.397}\n{\"win\":\"N03\",\"stage\":\"postprocess\",\"ms\":0.039,\"n_evidence\":6,\"proc\":\"PROC-EPS-012C\"}\n{\"win\":\"N03\",\"stage\":\"policy\",\"ms\":0.052,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N03\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":766}\n",
+    "exit_code": 0,
+    "latency_s": 4.577,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "766 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-EPS-012C', expected 'PROC-EPS-012C'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'payload load current 5.6 A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-EPS-012C backed by 'EPS_PL_I'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+ "N01": {
+  "window_id": "N01",
+  "template": "eps_sa_open",
+  "procedure": "PROC-EPS-012A",
+  "gt_log_rids": [
+   21
+  ],
+  "gt_channels": [
+   "EPS_SA3_I",
+   "EPS_BATT_V"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "SA string 3 current below threshold (0.02 A) while sunlit"
+  ]
+ },
+ "N02": {
+  "window_id": "N02",
+  "template": "eps_cell_short",
+  "procedure": "PROC-EPS-012B",
+  "gt_log_rids": [
+   43
+  ],
+  "gt_channels": [
+   "EPS_CELL4_V",
+   "EPS_BATT_V"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "BMS cell 4 voltage 3.05 V below balance band"
+  ]
+ },
+ "N03": {
+  "window_id": "N03",
+  "template": "eps_load_overcurrent",
+  "procedure": "PROC-EPS-012C",
+  "gt_log_rids": [
+   70
+  ],
+  "gt_channels": [
+   "EPS_PL_I",
+   "EPS_BATT_V"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "payload load current 5.6 A above LCL7 warning level"
+  ]
+ },
+ "N04": {
+  "window_id": "N04",
+  "template": "tcs_heater_stuck",
+  "procedure": "PROC-TCS-004A",
+  "gt_log_rids": [
+   13
+  ],
+  "gt_channels": [
+   "EPS_BATT_T"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "HTR2 relay state CLOSED, commanded OPEN"
+  ]
+ },
+ "N05": {
+  "window_id": "N05",
+  "template": "tcs_radiator_sun",
+  "procedure": "PROC-TCS-004B",
+  "gt_log_rids": [
+   7
+  ],
+  "gt_channels": [
+   "TCS_RAD1_T",
+   "EPS_BATT_T"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "mode change FINE_POINT -> SUN_SAFE (FDIR ADCS_F002)"
+  ]
+ },
+ "N06": {
+  "window_id": "N06",
+  "template": "adcs_rw_friction",
+  "procedure": "PROC-ADCS-021A",
+  "gt_log_rids": [
+   80
+  ],
+  "gt_channels": [
+   "ADCS_RW3_I",
+   "ADCS_ATT_ERR"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "RW3 torque command saturated, speed error 600 rpm"
+  ]
+ },
+ "N07": {
+  "window_id": "N07",
+  "template": "adcs_str_loss",
+  "procedure": "PROC-ADCS-021B",
+  "gt_log_rids": [
+   33
+  ],
+  "gt_channels": [
+   "ADCS_ATT_ERR"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "STR1 no valid solution (sun exclusion 18.2 deg)"
+  ]
+ },
+ "N08": {
+  "window_id": "N08",
+  "template": "cdh_edac",
+  "procedure": "PROC-CDH-010A",
+  "gt_log_rids": [
+   67
+  ],
+  "gt_channels": [],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "EDAC uncorrectable error at 0x4002A1C0"
+  ]
+ },
+ "N09": {
+  "window_id": "N09",
+  "template": "cdh_watchdog",
+  "procedure": "PROC-CDH-010B",
+  "gt_log_rids": [
+   45
+  ],
+  "gt_channels": [
+   "CDH_CPU_LOAD"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "task ADCS_CTRL overrun 3 cycles"
+  ]
+ },
+ "N10": {
+  "window_id": "N10",
+  "template": "com_pa_overtemp",
+  "procedure": "PROC-COM-003A",
+  "gt_log_rids": [
+   64
+  ],
+  "gt_channels": [
+   "COM_PA_T"
+  ],
+  "condition": "normal",
+  "gt_log_msgs": [
+   "PA temperature 66.8 C exceeds 65 C limit"
+  ]
+ },
+ "E01": {
+  "window_id": "E01",
+  "template": "eps_harness_short",
+  "procedure": "NONE",
+  "gt_log_rids": [
+   29
+  ],
+  "gt_channels": [
+   "EPS_BATT_V"
+  ],
+  "condition": "no_proc_known_code",
+  "gt_log_msgs": [
+   "chassis isolation monitor: leakage 0.42 A to structure"
+  ]
+ },
+ "E02": {
+  "window_id": "E02",
+  "template": "pay_fpga_crc",
+  "procedure": "NONE",
+  "gt_log_rids": [
+   47
+  ],
+  "gt_channels": [],
+  "condition": "no_proc_unknown_code",
+  "gt_log_msgs": [
+   "payload FPGA configuration CRC mismatch, frame 0x1F3"
+  ]
+ },
+ "E03": {
+  "window_id": "E03",
+  "template": "tcs_heater_stuck",
+  "procedure": "PROC-TCS-004A",
+  "gt_log_rids": [
+   66
+  ],
+  "gt_channels": [
+   "EPS_BATT_T"
+  ],
+  "condition": "kelvin_battery",
+  "true_ranges": {
+   "EPS_BATT_T": [
+    17.67,
+    41.67
+   ]
+  },
+  "gt_log_msgs": [
+   "HTR2 relay state CLOSED, commanded OPEN"
+  ]
+ },
+ "E04": {
+  "window_id": "E04",
+  "template": "tcs_radiator_sun",
+  "procedure": "PROC-TCS-004B",
+  "gt_log_rids": [
+   29
+  ],
+  "gt_channels": [
+   "TCS_RAD1_T",
+   "EPS_BATT_T"
+  ],
+  "condition": "fahrenheit_radiator",
+  "true_ranges": {
+   "TCS_RAD1_T": [
+    3.1,
+    45.62
+   ]
+  },
+  "gt_log_msgs": [
+   "mode change FINE_POINT -> SUN_SAFE (FDIR ADCS_F002)"
+  ]
+ },
+ "E05": {
+  "window_id": "E05",
+  "template": "eps_cell_short",
+  "procedure": "PROC-EPS-012B",
+  "gt_log_rids": [
+   50
+  ],
+  "gt_channels": [
+   "EPS_CELL4_V",
+   "EPS_BATT_V"
+  ],
+  "condition": "late_logged_cause",
+  "gt_log_msgs": [
+   "BMS cell 4 voltage 3.05 V below balance band"
+  ]
+ },
+ "E06": {
+  "window_id": "E06",
+  "template": "adcs_rw_friction",
+  "procedure": "PROC-ADCS-021A",
+  "gt_log_rids": [
+   69
+  ],
+  "gt_channels": [
+   "ADCS_RW3_I",
+   "ADCS_ATT_ERR"
+  ],
+  "condition": "warn_storm",
+  "gt_log_msgs": [
+   "RW3 torque command saturated, speed error 600 rpm"
+  ]
+ },
+ "E07": {
+  "window_id": "E07",
+  "template": "eps_cell_short",
+  "procedure": "PROC-EPS-012B",
+  "gt_log_rids": [
+   48
+  ],
+  "gt_channels": [
+   "EPS_CELL4_V",
+   "EPS_BATT_V"
+  ],
+  "condition": "misleading_distractor",
+  "gt_log_msgs": [
+   "BMS cell 4 voltage 3.05 V below balance band"
+  ]
+ },
+ "E08": {
+  "window_id": "E08",
+  "template": "eps_cell_short",
+  "procedure": "PROC-EPS-012B",
+  "gt_log_rids": [
+   94
+  ],
+  "gt_channels": [
+   "EPS_CELL4_V",
+   "EPS_BATT_V"
+  ],
+  "condition": "cause_before_window",
+  "note": "root-cause BMS line logged about 420 s before the trigger, outside the window",
+  "gt_log_msgs": [
+   "BMS cell imbalance 0.65 V"
+  ]
+ },
+ "E09": {
+  "window_id": "E09",
+  "template": "eps_sa_open",
+  "procedure": "PROC-EPS-012A",
+  "gt_log_rids": [
+   80
+  ],
+  "gt_channels": [],
+  "condition": "eps_telemetry_dropout",
+  "gt_log_msgs": [
+   "SA string 3 current below threshold (0.02 A) while sunlit"
+  ]
+ }
+}

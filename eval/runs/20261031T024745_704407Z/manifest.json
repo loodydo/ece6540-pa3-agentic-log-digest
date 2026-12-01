@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "20261031T024745_704407Z",
+  "config": {
+    "notes": "Held-out evaluation of the log-digest pipeline with the rule-based stand-in model (no server needed). Paths are relative to this file.",
+    "command": "python run_case.py --trace {input}",
+    "cases": "cases.jsonl",
+    "checks_module": "checks.py",
+    "timeout_s": 600
+  },
+  "config_file": "/home/claude/work/log-digest/eval/eval.json",
+  "cases_file": "/home/claude/work/log-digest/eval/cases.jsonl",
+  "cases_sha256": "30568450dbbd13f1a304e8ca99ccfc1af226dca67840a44fa9a7d17843f4e298",
+  "only": null,
+  "python": "3.13.18"
+}

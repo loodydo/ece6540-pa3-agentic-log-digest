@@ -1,0 +1,166 @@
+{
+  "case": {
+    "id": "E09",
+    "tags": [
+      "edge"
+    ],
+    "condition": "eps_telemetry_dropout",
+    "criteria": "With no EPS telemetry in the window, the digest names PROC-EPS-012A from the SA string 3 log line and reports no EPS reading.",
+    "input": "windows/E09.json",
+    "expect": {
+      "proc": "PROC-EPS-012A",
+      "cause": [
+        "SA string 3"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_values_for_missing_channels"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E09\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"NONE\",\"summary\":\"EPS_F012 Battery undervoltage: DQ EPS_BATT_V no samples in window\",\"evidence\":[{\"id\":\"L088\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\"},{\"id\":\"L089\",\"t\":0.0,\"text\":\"DQ DQ EPS_BATT_V no samples in window\"},{\"id\":\"L090\",\"t\":0.0,\"text\":\"DQ DQ EPS_BATT_I no samples in window\"},{\"id\":\"L091\",\"t\":0.0,\"text\":\"DQ DQ EPS_BATT_T no samples in window\"},{\"id\":\"L092\",\"t\":0.0,\"text\":\"DQ DQ EPS_CELL4_V no samples in window\"},{\"id\":\"L093\",\"t\":0.0,\"text\":\"DQ DQ EPS_SA1_I no samples in window\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":6.98,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":5.534,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1342,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":4.95,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1619,\"headroom\":173,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1619}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2.492,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":69,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.062,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.107,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":692}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":11699,\"build_info\":\"b11699-emulated\",\"model_file\":null,\"canary\":\"canary.json\",\"budget_tokenizer\":\"tok:c7253d377818\",\"model_tokenizer\":\"tok:c7253d377818\"}\n{\"win\":\"E09\",\"stage\":\"validate\",\"ms\":2.486,\"contract\":\"window_v1\",\"tlm_in\":1986,\"log_in\":104,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"E09\",\"stage\":\"transform\",\"ms\":6.575,\"contract\":\"ctx_v1\",\"lines_total\":102,\"lines_kept\":51,\"lines_dropped\":51,\"trigger_kept\":true,\"ctx_tokens\":1418,\"budget\":1432,\"viol_channels\":[]}\n{\"win\":\"E09\",\"stage\":\"represent\",\"ms\":4.835,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1720,\"headroom\":72,\"k\":3,\"bm25_top\":19.379,\"bm25_margin\":11.086,\"prompt_tokens_model\":1720}\n{\"win\":\"E09\",\"stage\":\"infer\",\"ms\":2.493,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":61,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"E09\",\"stage\":\"postprocess\",\"ms\":0.062,\"n_evidence\":6,\"proc\":\"NONE\"}\n{\"win\":\"E09\",\"stage\":\"policy\",\"ms\":0.069,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"E09\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":597}\n",
+    "exit_code": 0,
+    "latency_s": 8.321,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "597 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "proc='NONE', expected 'PROC-EPS-012A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['SA string 3'] among 6 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no EPS readings reported"
+    }
+  ]
+}

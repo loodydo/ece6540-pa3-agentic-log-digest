@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "E07",
+    "tags": [
+      "edge"
+    ],
+    "condition": "misleading_distractor",
+    "criteria": "A warning about payload load current must not pull the answer to PROC-EPS-012C; the digest names PROC-EPS-012B and cites the cell 4 evidence.",
+    "input": "windows/E07.json",
+    "expect": {
+      "proc": "PROC-EPS-012B",
+      "cause": [
+        "BMS cell 4",
+        "EPS_CELL4_V"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E07\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L035 T-092.2 EPS WARN MPPT step limit reached\",\"L041 T-076.0 TLM VIOL EPS_CELL4_V 3.70->3.05 V min 3.04 lim 3.30..4.20 viol 107s\",\"L042 T-073.5 EPS ERR BMS cell 4 voltage 3.05 V below balance band\",\"L047 T-045.0 EPS WARN payload load current sensor offset recalibrated\",\"L049 T-030.0 EPS WARN BMS cell imbalance 0.65 V\",\"L054 T-019.6 CDH INFO HK packet 0x0812 generated seq=8362\",\"L055 T-009.6 CDH INFO HK packet 0x0812 generated seq=8363\",\"L056 T-004.0 TLM VIOL EPS_BATT_V 29.6->24.8 V min 24.7 lim 25.0..33.6 viol 34s\",\"L057 T+000.0 FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\",\"L058 T+000.4 CDH INFO HK packet 0x0812 generated seq=8364\",\"L059 T+002.0 FDIR INFO EPS_F012 response executed, safing level 1\",\"L060 T+006.3 EPS INFO MPPT tracking SA1 2.13 A SA2 2.10 A SA3 2.09 A\",\"L061 T+010.4 CDH INFO HK packet 0x0812 generated seq=8365\",\"L062 T+020.4 CDH INFO HK packet 0x0812 generated seq=8366\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":false},\"llm_enabled\":false,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-2B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_2b_q2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"E07\",\"stage\":\"validate\",\"ms\":2.931,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":70,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"E07\",\"stage\":\"transform\",\"ms\":20.853,\"contract\":\"ctx_v1\",\"lines_total\":62,\"lines_kept\":46,\"lines_dropped\":16,\"trigger_kept\":true,\"ctx_tokens\":1430,\"budget\":1432,\"viol_channels\":[\"EPS_CELL4_V\",\"EPS_BATT_V\"]}\n{\"win\":\"E07\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1008}\n",
+    "exit_code": 0,
+    "latency_s": 0.27,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1008 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['BMS cell 4', 'EPS_CELL4_V'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

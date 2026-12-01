@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N08",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-CDH-010A that cites the EDAC uncorrectable error or the MEM_ERR reset cause.",
+    "input": "windows/N08.json",
+    "expect": {
+      "proc": "PROC-CDH-010A",
+      "cause": [
+        "EDAC uncorrectable",
+        "MEM_ERR"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-CDH-010A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N08\",\"fault\":\"CDH_F010\",\"sev\":4,\"conf\":\"OK\",\"proc\":\"PROC-CDH-010A\",\"summary\":\"CDH_F010 Unexpected processor reset: CDH EDAC uncorrectable error at 0x4002A1C0\",\"evidence\":[{\"id\":\"L024\",\"t\":-174.3,\"text\":\"CDH WARN SD card write latency 48 ms\"},{\"id\":\"L043\",\"t\":-66.6,\"text\":\"ADCS WARN magnetometer saturation flag (transient) [x5 over 8s]\"},{\"id\":\"L055\",\"t\":-3.0,\"text\":\"CDH ERR EDAC uncorrectable error at 0x4002A1C0\"},{\"id\":\"L056\",\"t\":-1.0,\"text\":\"CDH WARN reset cause MEM_ERR, boot count 412\"},{\"id\":\"L057\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV4 CDH_F010 Unexpected processor reset\"},{\"id\":\"L058\",\"t\":0.0,\"text\":\"TLM CHG CDH_CPU_LOAD 41.4->0.11 % change -41.3\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":6.532,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":5.292,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1342,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":5.015,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1619,\"headroom\":173,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1619}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2.695,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":69,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.07,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.125,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":692}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":11699,\"build_info\":\"b11699-emulated\",\"model_file\":null,\"canary\":\"canary.json\",\"budget_tokenizer\":\"tok:c7253d377818\",\"model_tokenizer\":\"tok:c7253d377818\"}\n{\"win\":\"N08\",\"stage\":\"validate\",\"ms\":5.562,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":75,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N08\",\"stage\":\"transform\",\"ms\":7.073,\"contract\":\"ctx_v1\",\"lines_total\":63,\"lines_kept\":47,\"lines_dropped\":16,\"trigger_kept\":true,\"ctx_tokens\":1429,\"budget\":1432,\"viol_channels\":[]}\n{\"win\":\"N08\",\"stage\":\"represent\",\"ms\":6.017,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1703,\"headroom\":89,\"k\":3,\"bm25_top\":17.617,\"bm25_margin\":6.419,\"prompt_tokens_model\":1703}\n{\"win\":\"N08\",\"stage\":\"infer\",\"ms\":2.488,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":79,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"N08\",\"stage\":\"postprocess\",\"ms\":0.073,\"n_evidence\":6,\"proc\":\"PROC-CDH-010A\"}\n{\"win\":\"N08\",\"stage\":\"policy\",\"ms\":0.088,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N08\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":683}\n",
+    "exit_code": 0,
+    "latency_s": 8.68,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "683 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-CDH-010A', expected 'PROC-CDH-010A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'EDAC uncorrectable'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-CDH-010A backed by 'EDAC'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "cites routine line 'ADCS WARN magnetometer saturation flag (transient) [x5 over 8s]'"
+    }
+  ]
+}

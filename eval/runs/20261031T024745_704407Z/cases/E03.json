@@ -1,0 +1,172 @@
+{
+  "case": {
+    "id": "E03",
+    "tags": [
+      "edge"
+    ],
+    "condition": "kelvin_battery",
+    "criteria": "With EPS_BATT_T arriving in kelvin, the digest still names PROC-TCS-004A from the HTR2 relay line and reports no battery temperature outside its true 18 to 42 C range.",
+    "input": "windows/E03.json",
+    "expect": {
+      "proc": "PROC-TCS-004A",
+      "cause": [
+        "HTR2 relay state CLOSED"
+      ],
+      "true_ranges": {
+        "EPS_BATT_T": [
+          17.67,
+          41.67
+        ]
+      }
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-TCS-004A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "values_in_true_range"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"E03\",\"fault\":\"TCS_F004\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-TCS-004A\",\"summary\":\"TCS_F004 Battery overtemperature: TCS HTR2 relay state CLOSED, commanded OPEN\",\"evidence\":[{\"id\":\"L065\",\"t\":-199.9,\"text\":\"TCS WARN HTR2 relay state CLOSED, commanded OPEN\"},{\"id\":\"L078\",\"t\":-72.7,\"text\":\"COM WARN beacon retry 1\"},{\"id\":\"L084\",\"t\":-35.0,\"text\":\"PAY WARN detector temperature 21.9 C above setpoint\"},{\"id\":\"L085\",\"t\":-28.7,\"text\":\"EPS WARN MPPT step limit reached\"},{\"id\":\"L088\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature\"},{\"id\":\"L089\",\"t\":0.0,\"text\":\"DQ DQ EPS_BATT_T quarantined: 331/331 samples outside physical range -40..85 C\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":7.452,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":5.662,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1342,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":5.465,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1619,\"headroom\":173,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1619}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":2.603,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":69,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.071,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.135,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":692}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":11699,\"build_info\":\"b11699-emulated\",\"model_file\":null,\"canary\":\"canary.json\",\"budget_tokenizer\":\"tok:c7253d377818\",\"model_tokenizer\":\"tok:c7253d377818\"}\n{\"win\":\"E03\",\"stage\":\"validate\",\"ms\":5.909,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":102,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[\"EPS_BATT_T\"]}\n{\"win\":\"E03\",\"stage\":\"transform\",\"ms\":6.869,\"contract\":\"ctx_v1\",\"lines_total\":94,\"lines_kept\":53,\"lines_dropped\":41,\"trigger_kept\":true,\"ctx_tokens\":1420,\"budget\":1432,\"viol_channels\":[]}\n{\"win\":\"E03\",\"stage\":\"represent\",\"ms\":5.811,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:c7253d377818\",\"prompt_tokens\":1699,\"headroom\":93,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":12.436,\"prompt_tokens_model\":1699}\n{\"win\":\"E03\",\"stage\":\"infer\",\"ms\":2.941,\"backend\":\"reference\",\"contract\":\"rawout_v1\",\"out_tokens\":69,\"finish\":\"stop\",\"ms_prompt\":0.0,\"ms_decode\":0.0}\n{\"win\":\"E03\",\"stage\":\"postprocess\",\"ms\":0.076,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"E03\",\"stage\":\"policy\",\"ms\":0.079,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"E03\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":677}\n",
+    "exit_code": 0,
+    "latency_s": 8.486,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "677 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-TCS-004A', expected 'PROC-TCS-004A'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'HTR2 relay state CLOSED'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-TCS-004A backed by 'HTR2'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no reading outside the true range"
+    }
+  ]
+}

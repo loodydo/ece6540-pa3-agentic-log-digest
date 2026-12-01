@@ -1,0 +1,157 @@
+{
+  "case": {
+    "id": "N05",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-TCS-004B that cites the sun-on-radiator evidence (SUN_SAFE mode change, RAD1 warning or TCS_RAD1_T).",
+    "input": "windows/N05.json",
+    "expect": {
+      "proc": "PROC-TCS-004B",
+      "cause": [
+        "SUN_SAFE",
+        "radiator RAD1",
+        "TCS_RAD1_T"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-TCS-004B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N05\",\"fault\":\"TCS_F004\",\"sev\":3,\"conf\":\"OK\",\"proc\":\"PROC-TCS-004B\",\"summary\":\"TCS_F004 triggered by EPS_BATT_T 41.2 C and TCS_RAD1_T 44.2 C; likely cause is radiator sun exposure during SUN_SAFE mode.\",\"evidence\":[{\"id\":\"L008\",\"t\":-253.3,\"text\":\"ADCS WARN mode change FINE_POINT -> SUN_SAFE (FDIR ADCS_F002)\"},{\"id\":\"L013\",\"t\":-202.0,\"text\":\"TLM CHG TCS_RAD1_T 3.94->44.2 C change 40.2\"},{\"id\":\"L016\",\"t\":-193.3,\"text\":\"TCS WARN radiator RAD1 temperature rising 0.3 C/s\"},{\"id\":\"L039\",\"t\":-11.0,\"text\":\"TLM VIOL EPS_BATT_T 18.2->41.2 C max 41.5 lim 0.00..40.0 viol 42s\"},{\"id\":\"L040\",\"t\":0.0,\"text\":\"FDIR TRIGGER SEV3 TCS_F004 Battery overtemperature\"},{\"id\":\"L041\",\"t\":2.0,\"text\":\"FDIR INFO TCS_F004 response executed, safing level 1\"}]}\n",
+    "stderr": "{\"win\":\"CANARY\",\"stage\":\"validate\",\"ms\":2.808,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":56,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"CANARY\",\"stage\":\"transform\",\"ms\":14.507,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1350,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"CANARY\",\"stage\":\"represent\",\"ms\":4.055,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1627,\"headroom\":165,\"k\":3,\"bm25_top\":19.355,\"bm25_margin\":10.125,\"prompt_tokens_model\":1627}\n{\"win\":\"CANARY\",\"stage\":\"infer\",\"ms\":1996.124,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":90,\"finish\":\"stop\",\"ms_prompt\":686.473,\"ms_decode\":905.068}\n{\"win\":\"CANARY\",\"stage\":\"postprocess\",\"ms\":0.041,\"n_evidence\":6,\"proc\":\"PROC-TCS-004A\"}\n{\"win\":\"CANARY\",\"stage\":\"policy\",\"ms\":0.056,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"CANARY\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":715}\n{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":true},\"llm_enabled\":true,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-27B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_27b_q2_0_gpu.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N05\",\"stage\":\"validate\",\"ms\":2.068,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":53,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N05\",\"stage\":\"transform\",\"ms\":14.536,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1431,\"budget\":1432,\"viol_channels\":[\"EPS_BATT_T\"]}\n{\"win\":\"N05\",\"stage\":\"represent\",\"ms\":3.863,\"contract\":\"prompt_v1\",\"tokenizer\":\"tok:890860753b58\",\"prompt_tokens\":1708,\"headroom\":84,\"k\":3,\"bm25_top\":21.648,\"bm25_margin\":15.0,\"prompt_tokens_model\":1708}\n{\"win\":\"N05\",\"stage\":\"infer\",\"ms\":2243.28,\"backend\":\"llama-server\",\"contract\":\"rawout_v1\",\"out_tokens\":93,\"finish\":\"stop\",\"ms_prompt\":749.189,\"ms_decode\":958.415}\n{\"win\":\"N05\",\"stage\":\"postprocess\",\"ms\":0.034,\"n_evidence\":6,\"proc\":\"PROC-TCS-004B\"}\n{\"win\":\"N05\",\"stage\":\"policy\",\"ms\":0.048,\"gates\":{\"retrieval\":true,\"bytes\":true,\"coverage\":true,\"grounding\":true},\"conf\":\"OK\"}\n{\"win\":\"N05\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"OK\",\"why\":[],\"bytes\":762}\n",
+    "exit_code": 0,
+    "latency_s": 4.52,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "762 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "digest, not a fallback"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='OK', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": true,
+      "msg": "proc='PROC-TCS-004B', expected 'PROC-TCS-004B'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "cites 'SUN_SAFE'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "PROC-TCS-004B backed by 'SUN_SAFE'"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

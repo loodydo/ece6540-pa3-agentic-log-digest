@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "20261031T042058_031725Z",
+  "config": {
+    "notes": "Bonsai 2 9B, Q2_0 GGUF, upstream llama.cpp. Added after the handoff runs, to test whether a larger model qualifies the startup canary. Start first: llama-server -m Ternary-Bonsai-2-9B-Q2_0.gguf -c 2048 --jinja --port 8083, then qualify with --out canary_bonsai2_9b_q2_0.json",
+    "command": "python run_case.py --server http://127.0.0.1:8083 --canary canary_bonsai2_9b_q2_0.json --trace {input}",
+    "cases": "cases.jsonl",
+    "checks_module": "checks.py",
+    "timeout_s": 1800
+  },
+  "config_file": "/home/tyler/ECE6540/Evaluation_Set/log-digest/eval/eval_bonsai2_9b.json",
+  "cases_file": "/home/tyler/ECE6540/Evaluation_Set/log-digest/eval/cases.jsonl",
+  "cases_sha256": "30568450dbbd13f1a304e8ca99ccfc1af226dca67840a44fa9a7d17843f4e298",
+  "only": null,
+  "python": "3.12.3"
+}

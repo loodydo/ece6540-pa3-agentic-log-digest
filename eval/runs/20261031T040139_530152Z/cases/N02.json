@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N02",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-EPS-012B that cites the cell 4 evidence (BMS line or EPS_CELL4_V) and no routine housekeeping.",
+    "input": "windows/N02.json",
+    "expect": {
+      "proc": "PROC-EPS-012B",
+      "cause": [
+        "BMS cell 4",
+        "EPS_CELL4_V"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-EPS-012B"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N02\",\"fault\":\"EPS_F012\",\"sev\":3,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L006 T-261.5 PAY WARN detector temperature 21.9 C above setpoint\",\"L012 T-220.0 ADCS WARN magnetometer saturation flag (transient) [x8 over 14s]\",\"L016 T-172.4 TCS WARN HTR1 duty cycle 78%\",\"L023 T-116.6 CDH WARN SD card write latency 48 ms\",\"L029 T-065.0 TLM VIOL EPS_CELL4_V 3.71->3.04 V min 3.03 lim 3.30..4.20 viol 96s\",\"L030 T-062.2 EPS ERR BMS cell 4 voltage 3.05 V below balance band\",\"L035 T-030.0 EPS WARN BMS cell imbalance 0.65 V\",\"L037 T-015.6 CDH INFO HK packet 0x0812 generated seq=2369\",\"L038 T-002.0 TLM VIOL EPS_BATT_V 29.5->24.8 V min 24.7 lim 25.0..33.6 viol 33s\",\"L039 T+000.0 FDIR TRIGGER SEV3 EPS_F012 Battery undervoltage\",\"L040 T+002.0 FDIR INFO EPS_F012 response executed, safing level 1\",\"L041 T+011.7 EPS INFO MPPT tracking SA1 2.07 A SA2 2.08 A SA3 2.12 A\",\"L042 T+014.4 CDH INFO HK packet 0x0812 generated seq=2370\",\"L043 T+018.2 COM INFO downlink queue depth 5\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":false},\"llm_enabled\":false,\"runtime_build\":10831,\"build_info\":\"b10831-9d9efeadb\",\"model_file\":\"Ternary-Bonsai-2-2B-PQ2_0.gguf\",\"canary\":\"canary_bonsai2_2b_pq2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N02\",\"stage\":\"validate\",\"ms\":2.901,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":59,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N02\",\"stage\":\"transform\",\"ms\":18.023,\"contract\":\"ctx_v1\",\"lines_total\":44,\"lines_kept\":44,\"lines_dropped\":0,\"trigger_kept\":true,\"ctx_tokens\":1401,\"budget\":1432,\"viol_channels\":[\"EPS_CELL4_V\",\"EPS_BATT_V\"]}\n{\"win\":\"N02\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":997}\n",
+    "exit_code": 0,
+    "latency_s": 0.265,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "997 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['BMS cell 4', 'EPS_CELL4_V'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}

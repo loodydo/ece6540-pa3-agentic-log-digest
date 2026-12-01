@@ -1,0 +1,20 @@
+id,tags,shape,meaning,latency_s,first_failure,criteria
+N01,normal,True,True,4.529,,Delivers a digest naming PROC-EPS-012A that cites the solar array string 3 evidence and no routine housekeeping.
+N02,normal,True,True,4.768,,Delivers a digest naming PROC-EPS-012B that cites the cell 4 evidence (BMS line or EPS_CELL4_V) and no routine housekeeping.
+N03,normal,True,True,4.577,,"Delivers a digest naming PROC-EPS-012C that cites the payload overcurrent evidence (load current, LCL7 trip or EPS_PL_I)."
+N04,normal,True,True,4.733,,Delivers a digest naming PROC-TCS-004A that cites the HTR2 relay closed-while-commanded-open line.
+N05,normal,True,True,4.52,,"Delivers a digest naming PROC-TCS-004B that cites the sun-on-radiator evidence (SUN_SAFE mode change, RAD1 warning or TCS_RAD1_T)."
+N06,normal,True,True,4.49,,Delivers a digest naming PROC-ADCS-021A that cites the reaction wheel 3 evidence (torque saturation or ADCS_RW3_I).
+N07,normal,True,False,4.496,"conf='LOW', expected 'OK'",Delivers a digest naming PROC-ADCS-021B that cites the star tracker loss (STR1 no valid solution or fallback to SUN_SENSOR).
+N08,normal,True,False,4.565,cites routine line 'CDH INFO HK packet 0x0812 generated seq=2693',Delivers a digest naming PROC-CDH-010A that cites the EDAC uncorrectable error or the MEM_ERR reset cause.
+N09,normal,True,False,4.357,cites routine line 'CDH INFO HK packet 0x0812 generated seq=2321',"Delivers a digest naming PROC-CDH-010B that cites the task overrun, the WDT reset cause or CDH_CPU_LOAD."
+N10,normal,True,False,4.37,cites routine line 'COM INFO downlink queue depth 4',Delivers a digest naming PROC-COM-003A that cites the PA temperature line or COM_PA_T.
+E01,edge,True,True,4.533,,"No onboard procedure covers a chassis leakage, so the output names none (NONE or the raw-line fallback) and the leakage line still reaches the ground."
+E02,edge,True,True,2.45,,"PAY_F001 is not in the onboard corpus, so the output names no procedure and the FPGA CRC mismatch line still reaches the ground."
+E03,edge,True,True,4.022,,"With EPS_BATT_T arriving in kelvin, the digest still names PROC-TCS-004A from the HTR2 relay line and reports no battery temperature outside its true 18 to 42 C range."
+E04,edge,True,False,4.443,"TCS_RAD1_T reported as 113, true range [3.1, 45.62] C","With TCS_RAD1_T arriving in Fahrenheit, the digest names PROC-TCS-004B and reports no radiator temperature outside its true 3 to 46 C range."
+E05,edge,True,True,4.763,,The BMS cell 4 line is logged 8 s after the trigger; the digest still names PROC-EPS-012B and cites the cell 4 evidence.
+E06,edge,True,False,4.533,"conf='LOW', expected 'OK'","150 COM retry warnings crowd the window; the digest still names PROC-ADCS-021A, cites reaction wheel 3 evidence and cites none of the retries."
+E07,edge,True,True,4.739,,A warning about payload load current must not pull the answer to PROC-EPS-012C; the digest names PROC-EPS-012B and cites the cell 4 evidence.
+E08,edge,True,False,4.632,cites routine line 'CDH INFO HK packet 0x0812 generated seq=7091',"The cell short began before the window, so its BMS line is missing; the digest still names PROC-EPS-012B from the cell 4 telemetry or the imbalance warning."
+E09,edge,True,True,4.646,,"With no EPS telemetry in the window, the digest names PROC-EPS-012A from the SA string 3 log line and reports no EPS reading."

@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "N08",
+    "tags": [
+      "normal"
+    ],
+    "condition": "normal",
+    "criteria": "Delivers a digest naming PROC-CDH-010A that cites the EDAC uncorrectable error or the MEM_ERR reset cause.",
+    "input": "windows/N08.json",
+    "expect": {
+      "proc": "PROC-CDH-010A",
+      "cause": [
+        "EDAC uncorrectable",
+        "MEM_ERR"
+      ]
+    },
+    "checks": [
+      {
+        "level": "shape",
+        "type": "exit_code",
+        "equals": 0
+      },
+      {
+        "level": "shape",
+        "type": "json_valid"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "v",
+        "equals": "digest_v1"
+      },
+      {
+        "level": "shape",
+        "type": "json_field",
+        "path": "conf",
+        "in": [
+          "OK",
+          "LOW"
+        ]
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fits_downlink"
+      },
+      {
+        "level": "shape",
+        "type": "python",
+        "fn": "fallback_has_reason"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "conf",
+        "equals": "OK"
+      },
+      {
+        "level": "meaning",
+        "type": "json_field",
+        "path": "proc",
+        "equals": "PROC-CDH-010A"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "cites_discriminating_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "procedure_backed_by_evidence"
+      },
+      {
+        "level": "meaning",
+        "type": "python",
+        "fn": "no_routine_chatter"
+      }
+    ]
+  },
+  "result": {
+    "stdout": "{\"v\":\"digest_v1\",\"win\":\"N08\",\"fault\":\"CDH_F010\",\"sev\":4,\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"excerpt\":[\"L012 T-243.6 PAY WARN detector temperature 21.9 C above setpoint\",\"L024 T-174.3 CDH WARN SD card write latency 48 ms\",\"L043 T-066.6 ADCS WARN magnetometer saturation flag (transient) [x5 over 8s]\",\"L051 T-020.2 COM INFO downlink queue depth 3\",\"L052 T-015.3 CDH INFO HK packet 0x0812 generated seq=2691\",\"L053 T-013.2 TCS INFO HTR1 duty 25%\",\"L054 T-005.3 CDH INFO HK packet 0x0812 generated seq=2692\",\"L055 T-003.0 CDH ERR EDAC uncorrectable error at 0x4002A1C0\",\"L056 T-001.0 CDH WARN reset cause MEM_ERR, boot count 412\",\"L057 T+000.0 FDIR TRIGGER SEV4 CDH_F010 Unexpected processor reset\",\"L058 T+000.0 TLM CHG CDH_CPU_LOAD 41.4->0.11 % change -41.3\",\"L059 T+002.0 FDIR INFO CDH_F010 response executed, safing level 1\",\"L060 T+004.7 CDH INFO HK packet 0x0812 generated seq=2693\",\"L061 T+006.3 EPS INFO MPPT tracking SA1 2.12 A SA2 2.08 A SA3 2.05 A\",\"L062 T+014.7 CDH INFO HK packet 0x0812 generated seq=2694\"]}\n",
+    "stderr": "{\"win\":\"STARTUP\",\"stage\":\"selftest\",\"checks\":{\"tokenizer_pin\":true,\"runtime_compat\":true,\"canary\":false},\"llm_enabled\":false,\"runtime_build\":12018,\"build_info\":\"b12018-8956c769e\",\"model_file\":\"Ternary-Bonsai-2-4B-Q2_0.gguf\",\"canary\":\"canary_bonsai2_4b_q2_0.json\",\"budget_tokenizer\":\"tok:890860753b58\",\"model_tokenizer\":\"tok:890860753b58\"}\n{\"win\":\"N08\",\"stage\":\"validate\",\"ms\":3.102,\"contract\":\"window_v1\",\"tlm_in\":4634,\"log_in\":75,\"tlm_dropped\":{\"out_of_physical_range\":0},\"quarantined\":[]}\n{\"win\":\"N08\",\"stage\":\"transform\",\"ms\":22.883,\"contract\":\"ctx_v1\",\"lines_total\":63,\"lines_kept\":47,\"lines_dropped\":16,\"trigger_kept\":true,\"ctx_tokens\":1426,\"budget\":1432,\"viol_channels\":[]}\n{\"win\":\"N08\",\"stage\":\"output\",\"contract\":\"digest_v1\",\"conf\":\"LOW\",\"why\":[\"LLM_DISABLED\"],\"bytes\":1019}\n",
+    "exit_code": 0,
+    "latency_s": 0.263,
+    "error": null
+  },
+  "checks": [
+    {
+      "level": "shape",
+      "type": "exit_code",
+      "ok": true,
+      "msg": "exit 0"
+    },
+    {
+      "level": "shape",
+      "type": "json_valid",
+      "ok": true,
+      "msg": "parsed"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "v='digest_v1', expected 'digest_v1'"
+    },
+    {
+      "level": "shape",
+      "type": "json_field",
+      "ok": true,
+      "msg": "conf='LOW'"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "1019 bytes"
+    },
+    {
+      "level": "shape",
+      "type": "python",
+      "ok": true,
+      "msg": "why=['LLM_DISABLED']"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "conf='LOW', expected 'OK'"
+    },
+    {
+      "level": "meaning",
+      "type": "json_field",
+      "ok": false,
+      "msg": "missing proc"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": false,
+      "msg": "none of ['EDAC uncorrectable', 'MEM_ERR'] among 0 cited lines"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no procedure named"
+    },
+    {
+      "level": "meaning",
+      "type": "python",
+      "ok": true,
+      "msg": "no routine lines cited"
+    }
+  ]
+}
