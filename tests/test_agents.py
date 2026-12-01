@@ -53,9 +53,9 @@ class Scripted:
     def __init__(self, evidence=None, procedure=()):
         self.evidence, self.procedure, self.calls = evidence, list(procedure), []
 
-    def chat(self, role, messages, schema, seed, max_tokens, timeout):
+    def chat(self, role, messages, schema, seed, think_cap, answer_reserve, timeout):
         self.calls.append({"role": role, "messages": messages, "schema": schema, "seed": seed,
-                           "max_tokens": max_tokens, "timeout": timeout})
+                           "think_cap": think_cap, "answer_reserve": answer_reserve, "timeout": timeout})
         r = self.evidence if role == "evidence" else self.procedure.pop(0)
         return r if isinstance(r, Reply) else Reply(r if isinstance(r, str) else json.dumps(r))
 
@@ -115,7 +115,7 @@ def test_stage_records_and_seed(tools):
     assert p.run(SUITE[0][0])["conf"] == "OK"
     rec = {r["stage"]: r for r in p.obs.records}
     assert list(rec) == ["validate", "transform", "represent", "evidence", "handoff", "procedure", "postprocess",
-                         "policy", "output"]
+                         "policy", "budget", "output"]
     assert all(r["seed"] == 7 for r in p.obs.records)
     assert {"tokens", "finish", "ms", "n_cited", "conf"} <= set(rec["evidence"]) and rec["evidence"]["conf"] == "OK"
     assert {"n_lines", "bytes"} <= set(rec["handoff"])
@@ -145,7 +145,8 @@ def test_each_agent_sees_only_its_own_input_and_thinking_stays_out(tools):
     assert second["messages"][-2] == {"role": "assistant", "content": json.dumps(SEARCH)}
     everything = json.dumps([c["messages"] for c in model.calls]) + json.dumps(d) + json.dumps(p.obs.records)
     assert secret not in everything
-    assert all(c["seed"] == 0 and c["max_tokens"] == 8192 and 0 < c["timeout"] <= 1800 for c in model.calls)
+    assert all(c["seed"] == 0 and c["answer_reserve"] == 200 and 0 < c["timeout"] <= 1800 for c in model.calls)
+    assert [c["think_cap"] for c in model.calls] == [4300, 3000, 3100]      # nothing was spent by the scripted replies
     d, model, p = run0(url, Reply(json.dumps({"evidence": IDS0, "conf": "OK"}), reasoning=secret),
                        [SEARCH, ANSWER], trace_thinking=True)
     rec = {r["stage"]: r for r in p.obs.records}
@@ -333,10 +334,147 @@ def test_deadline_ends_the_event_with_the_raw_lines(tools):
     assert d["conf"] == "LOW" and d["why"] == ["DEADLINE"] and d["excerpt"] and model.asked("procedure") == 0
 
 
-def test_prompt_must_leave_room_for_the_runaway_stop(tools):
+def test_prompt_must_leave_room_for_the_calls_token_budget(tools):
     _, url = tools
-    d, model, _ = run0(url, {"evidence": IDS0, "conf": "OK"}, [SEARCH, ANSWER], n_ctx_agents=9000)
-    assert d["why"] == ["C3_CTX"] and model.calls == []
+    d, model, _ = run0(url, {"evidence": IDS0, "conf": "OK"}, [SEARCH, ANSWER], n_ctx_agents=5000)
+    assert d["why"] == ["C3_CTX"] and model.calls == []            # prompt + 4300 + 200 does not fit 5000
+
+
+# ---------------------------------------------------------------- token budget
+def spent(answer, tokens, thinking=0, forced=False):
+    return Reply(json.dumps(answer), tokens=tokens, thinking_tokens=thinking, forced=forced)
+
+
+def test_thinking_caps_follow_the_pool(tools):
+    """Pool 7000, answer reserve 200, procedure reserve 2500, at most 5 Procedure calls."""
+    _, url = tools
+    get = {"tool": "get_procedure", "id": "PROC-EPS-012A"}
+    d, model, p = run0(url, spent({"evidence": IDS0, "conf": "OK"}, 1500, 1450),
+                       [spent(SEARCH, 600, 550), spent(get, 300, 280, forced=True), spent(ANSWER, 250, 180)])
+    assert d["conf"] == "OK"
+    # evidence: 7000 - 200 - 2500. Then (left - 200 * calls possible) // 2 with left 5500, 4900, 4600 and 5, 4, 3 calls.
+    assert [c["think_cap"] for c in model.calls] == [4300, 2250, 2050, 2000]
+    rec = {r["stage"]: r for r in p.obs.records}
+    assert rec["budget"] == {"win": "W000", "stage": "budget", "seed": 0, "pool": 7000, "generated": 2650,
+                             "pool_left": 4350, "model_calls": 4, "forced_calls": 1, "gen_tokens_per_s": 5.0,
+                             "deadline_s": 1800.0, "prompt_reserve_tokens": 2000, "answer_reserve": 200,
+                             "procedure_reserve": 2500}
+    ev = rec["evidence"]
+    assert (ev["think_cap"], ev["thinking_tokens"], ev["forced"], ev["answer_tokens"], ev["finish"]) == (4300, 1450, False, 50, "stop")
+    assert [(c["think_cap"], c["thinking_tokens"], c["forced"], c["answer_tokens"]) for c in rec["procedure"]["model_calls"]] == [
+        (2250, 550, False, 50), (2050, 280, True, 20), (2000, 180, False, 70)]
+
+
+class Greedy:
+    """A model that uses every token it is allowed: thinks to the cap, then the whole answer reserve."""
+    name = "scripted (test), uses its whole budget"
+
+    def __init__(self, turns):
+        self.turns, self.calls = list(turns), []
+
+    def chat(self, role, messages, schema, seed, think_cap, answer_reserve, timeout):
+        self.calls.append((role, think_cap))
+        answer = {"evidence": IDS0, "conf": "OK"} if role == "evidence" else self.turns.pop(0)
+        return Reply(json.dumps(answer), tokens=think_cap + answer_reserve, thinking_tokens=think_cap, forced=think_cap > 0)
+
+
+@pytest.mark.parametrize("budget", [{}, {"event_token_pool": 2000, "procedure_reserve": 1200},
+                                    {"event_token_pool": 1200, "procedure_reserve": 1000}])
+def test_pool_is_never_exceeded_at_the_worst_case(tools, budget):
+    _, url = tools
+    get = {"tool": "get_procedure", "id": "PROC-EPS-012A"}
+    model = Greedy([SEARCH, get, SEARCH, get, ANSWER])              # all four tool rounds, then the answer
+    p = pipe(url, model, **budget)
+    assert p.run(SUITE[0][0])["conf"] == "OK"
+    b = next(r for r in p.obs.records if r["stage"] == "budget")
+    cfg = p.cfg
+    assert b["model_calls"] == 6 and 0 <= b["pool_left"] and b["generated"] <= cfg.event_token_pool
+    assert model.calls[0] == ("evidence", cfg.event_token_pool - cfg.answer_reserve - cfg.procedure_reserve)
+    caps = [cap for _, cap in model.calls[1:]]
+    assert all(cap >= 0 for cap in caps)
+    left = cfg.event_token_pool - (model.calls[0][1] + cfg.answer_reserve)
+    for calls_possible, cap in zip((5, 4, 3, 2, 1), caps):         # the rule, call by call
+        unreserved = left - cfg.answer_reserve * calls_possible
+        assert cap == max(0, unreserved if calls_possible == 1 else unreserved // 2)
+        left -= cap + cfg.answer_reserve
+    assert left == b["pool_left"] >= 0
+
+
+def test_no_thinking_when_nothing_is_left_to_think_with(tools):
+    _, url = tools
+    model = Greedy([SEARCH, ANSWER])
+    p = pipe(url, model, event_token_pool=1200, procedure_reserve=1000)   # 1000 = five answers, nothing more
+    assert p.run(SUITE[0][0])["conf"] == "OK"
+    assert model.calls == [("evidence", 0), ("procedure", 0), ("procedure", 0)]
+    b = next(r for r in p.obs.records if r["stage"] == "budget")
+    assert (b["generated"], b["forced_calls"]) == (600, 0)
+
+
+def test_budget_that_does_not_add_up_refuses_to_start(tools):
+    _, url = tools
+    with pytest.raises(ValueError, match="procedure_reserve"):
+        pipe(url, procedure_reserve=900)                               # five calls need 5 x 200
+    with pytest.raises(ValueError, match="event_token_pool"):
+        pipe(url, event_token_pool=2600)                               # 2500 + 200 do not fit
+    with pytest.raises(ValueError, match="procedure_reserve"):
+        pipe(url, max_tool_rounds=14)
+    assert pipe(url, event_token_pool=2700).cfg.event_token_pool == 2700
+    assert Pipeline(Config(procedure_reserve=1), ReferenceBackend()).llm_ok     # agents off: the budget is not used
+
+
+def test_a_very_large_pool_changes_nothing(tools):
+    _, url = tools
+    for i in (0, 3, 4, 11):
+        window = SUITE[i][0]
+        big = pipe(url, event_token_pool=10 ** 9, n_ctx_agents=2 * 10 ** 9)     # the context must hold a call's budget
+        assert big.run(window) == pipe(url).run(window)
+    d = pipe(url, event_token_pool=10 ** 9).run(SUITE[0][0])                    # ... or C3 refuses the call
+    assert d["why"] == ["C3_CTX"]
+
+
+def test_chat_request_carries_the_calls_budget(monkeypatch):
+    """digest.llm.chat: the thinking budget and the hard stop per call, and how a forced answer is recognised."""
+    import digest.llm as llm
+    sent = []
+
+    def fake_post(url, payload, timeout=600):
+        sent.append((url, payload))
+        if url.endswith("/tokenize"):
+            return {"tokens": list(range(len(payload["content"].split())))}
+        return {"choices": [{"message": {"content": json.dumps(ANSWER), "reasoning_content": " ".join(["w"] * fake_post.thinking)},
+                             "finish_reason": "stop"}], "usage": {"completion_tokens": fake_post.thinking + 60}}
+
+    monkeypatch.setattr(llm, "_post_json", fake_post)
+    fake_post.thinking = 499
+    r = llm.chat("http://x", [{"role": "user", "content": "q"}], PROCEDURE_SCHEMA, 3, 500, 200, 30.0)
+    payload = sent[0][1]
+    assert payload["thinking_budget_tokens"] == 500 and payload["max_tokens"] == 700 and payload["seed"] == 3
+    assert payload["response_format"]["json_schema"]["schema"] == PROCEDURE_SCHEMA and payload["cache_prompt"] is False
+    assert not {"temperature", "top_p", "top_k", "min_p", "presence_penalty", "chat_template_kwargs"} & set(payload)
+    assert (r.thinking_tokens, r.forced, r.answer_tokens, r.finish) == (499, True, 60, "stop") and json.loads(r.content) == ANSWER
+    fake_post.thinking = 120
+    assert llm.chat("http://x", [], PROCEDURE_SCHEMA, 3, 500, 200, 30.0).forced is False        # stopped thinking by itself
+    sent.clear()
+    fake_post.thinking = 0
+    r = llm.chat("http://x", [], PROCEDURE_SCHEMA, 3, 0, 200, 30.0)                               # no thinking at all
+    payload = sent[0][1]
+    assert payload["max_tokens"] == 200 and payload["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "thinking_budget_tokens" not in payload and (r.thinking_tokens, r.forced) == (0, False) and len(sent) == 1
+
+
+def test_answer_schemas_fit_the_answer_reserve():
+    """Every string is bounded, so an answer fits the reserve even at one token per character of
+    free text (the fixed JSON around it is counted with the tokenizer)."""
+    from digest.tokenizer import load_tokenizer
+    count = load_tokenizer("qwen35").count
+    for shape in PROCEDURE_SCHEMA["anyOf"]:
+        props = shape["properties"]
+        assert all("maxLength" in v or "const" in v for v in props.values())
+        fixed = json.dumps({k: v.get("const", "") for k, v in props.items()}, separators=(",", ":"))
+        free = sum(v["maxLength"] for v in props.values() if "maxLength" in v)
+        assert count(fixed) + free <= Config().answer_reserve, (fixed, free)
+    evidence = json.dumps({"evidence": ["L999"] * 6, "conf": "LOW"}, indent=2)
+    assert count(evidence) <= Config().answer_reserve // 2
 
 
 # ---------------------------------------------------------------- startup self-test

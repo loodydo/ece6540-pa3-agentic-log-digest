@@ -1,6 +1,6 @@
 {
-  "notes": "Part 3, two-agent path on Bonsai 2 27B (PQ2_0, MTP drafter merged), PrismML llama.cpp b10755 on the GPU. Start the model server first with the owner's start-bonsai2.cmd and '-c 32768 --cache-ram 0 --port 8080' appended (scripts/run_agents.py does this). Run inside the project's virtual environment so that 'python' is the venv's. Each case gets a fresh procedure-library server (run_case_pa3.py). Seed from DIGEST_SEED (default 1). The startup self-test uses the Part 2 canary record of this model, which this server passes. Runaway stop 16384 tokens per call, context 32768. The Part 3 cases.",
-  "command": "python run_case_pa3.py --server http://127.0.0.1:8080 --canary canary_27b_pq2_0_gpu.json --n-ctx-agents 32768 --max-call-tokens 16384 --trace {input}",
+  "notes": "Part 3, two-agent path on Bonsai 2 27B (PQ2_0, MTP drafter merged), PrismML llama.cpp b10755 on the GPU. Start the model server first with the owner's start-bonsai2.cmd and '-c 32768 --cache-ram 0 --port 8080' appended (scripts/run_agents.py does this). Run inside the project's virtual environment so that 'python' is the venv's. Each case gets a fresh procedure-library server (run_case_pa3.py). Seed from DIGEST_SEED (default 1). The startup self-test uses the Part 2 canary record of this model, which this server passes. Context 32768. Token budget per event: the pipeline's default pool of 7000 generated tokens. The Part 3 cases.",
+  "command": "python run_case_pa3.py --server http://127.0.0.1:8080 --canary canary_27b_pq2_0_gpu.json --n-ctx-agents 32768 --trace {input}",
   "cases": "cases_pa3.jsonl",
   "checks_module": "checks_pa3.py",
   "timeout_s": 2400

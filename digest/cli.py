@@ -53,7 +53,9 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=0, help="seed sent with every sampled call (agents)")
     ap.add_argument("--deadline-s", type=float, help="seconds per event before the DEADLINE fallback (agents)")
     ap.add_argument("--n-ctx-agents", type=int, help="context of the agent-mode model server (default 16384)")
-    ap.add_argument("--max-call-tokens", type=int, help="runaway stop per model call (default 8192)")
+    ap.add_argument("--event-token-pool", type=int, help="generated tokens per event, all model calls (default 7000)")
+    ap.add_argument("--procedure-reserve", type=int, help="tokens kept for the Procedure agent (default 2500)")
+    ap.add_argument("--answer-reserve", type=int, help="tokens kept for each call's answer (default 200)")
     ap.add_argument("--trace-thinking", action="store_true", help="include thinking text in the stage records")
     a = ap.parse_args(argv)
 
@@ -81,7 +83,8 @@ def main(argv=None) -> int:
         if a.agents:
             cfg.agents, cfg.seed, cfg.trace_thinking = True, a.seed, a.trace_thinking
             for field, value in (("deadline_s", a.deadline_s), ("n_ctx_agents", a.n_ctx_agents),
-                                 ("max_call_tokens", a.max_call_tokens), ("tools_url", a.tools_url)):
+                                 ("event_token_pool", a.event_token_pool), ("procedure_reserve", a.procedure_reserve),
+                                 ("answer_reserve", a.answer_reserve), ("tools_url", a.tools_url)):
                 if value is not None:
                     setattr(cfg, field, value)
             if a.tools_spawn is not None:
@@ -98,6 +101,9 @@ def main(argv=None) -> int:
     try:
         obs = _StderrObserver() if a.trace or a.trace_thinking else Observer()
         digest = Pipeline(cfg, backend, obs, server_url=a.server).run(window)
+    except ValueError as e:                # a token budget that does not add up: refuse to start
+        print(json.dumps({"error": str(e)}))
+        return 2
     finally:
         if tools:
             tools.stop()

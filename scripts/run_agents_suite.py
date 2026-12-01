@@ -7,8 +7,9 @@
     ... --windows 0 4 6 8 10 1000                     # a few windows instead of the 60 (1000 = canary window)
 
 One JSON line per window and seed in results/agents/<label>/<fault>__<mode>/runs.jsonl: both
-agents' raw answers, the tool calls, the digest, the score fields, tokens and seconds per call.
-table.md has one row per seed and one pooled. Only sim.scenarios windows are generated; the
+agents' raw answers, the tool calls, the digest, the score fields, and per model call its thinking
+cap, thinking tokens, whether the answer was forced, answer tokens and seconds; per event the token
+pool and what was generated. table.md has one row per seed and one pooled. Only sim.scenarios windows are generated; the
 held-out indexes are refused.
 
 Recorded for analysis, never gated on (computed here from data/procedures.json, not in the
@@ -57,15 +58,22 @@ def lead_among_fault(lines: list, fault_id: str) -> dict:
     return {"rank1": hits[0][0], "lead": round(hits[0][1] - (hits[1][1] if len(hits) > 1 else 0.0), 3)}
 
 
+CALL_FIELDS = ("think_cap", "thinking_tokens", "forced", "answer_tokens", "tokens", "finish")
+
+
 def table(rows: list, seeds: list) -> str:
-    out = ["| Seed | Windows | Fallback | Delivered | Delivered but wrong | Recall | Proc. acc. | Fallback reasons |",
-           "|---|---|---|---|---|---|---|---|"]
+    out = ["| Seed | Windows | Fallback | Delivered | Delivered but wrong | Recall | Proc. acc. "
+           "| Events with a forced answer | Generated tokens per event, median / max | Fallback reasons |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for name, part in [(str(s), [r for r in rows if r["seed"] == s]) for s in seeds] + [("pooled", rows)]:
         ok = [r for r in part if r["outcome"] == "OK"]
         why = Counter(w for r in part if r["outcome"] != "OK" for w in r["why"])
+        gen = [r["budget"]["generated"] for r in part if r.get("budget") and r["budget"].get("model_calls")]
         out.append(f"| {name} | {len(part)} | {len(part) - len(ok)} | {len(ok)} | {sum(r['wrong'] for r in ok)} "
                    f"| {round(st.mean(r['recall'] for r in ok), 3) if ok else '-'} "
                    f"| {round(st.mean(r['proc_ok'] for r in ok), 3) if ok else '-'} "
+                   f"| {sum(1 for r in part if r.get('budget', {}).get('forced_calls'))} "
+                   f"| {f'{int(st.median(gen))} / {max(gen)}' if gen else '-'} "
                    f"| {', '.join(f'{k} {v}' for k, v in sorted(why.items())) or '-'} |")
     return "\n".join(out)
 
@@ -84,7 +92,9 @@ def main(argv=None) -> int:
     ap.add_argument("--fault", choices=sorted(AGENT_FAULTS), default="none")
     ap.add_argument("--mode", choices=("before", "after"), default="after")
     ap.add_argument("--n-ctx-agents", type=int, default=16384)
-    ap.add_argument("--max-call-tokens", type=int, default=8192)
+    ap.add_argument("--event-token-pool", type=int, help="generated tokens per event (default 7000)")
+    ap.add_argument("--procedure-reserve", type=int, help="tokens kept for the Procedure agent (default 2500)")
+    ap.add_argument("--answer-reserve", type=int, help="tokens kept for each call's answer (default 200)")
     ap.add_argument("--deadline-s", type=float, default=1800.0)
     ap.add_argument("--trace-thinking", action="store_true", help="keep both agents' thinking text in the records")
     ap.add_argument("--out", type=Path, help="output folder (default results/agents/<label>/<fault>__<mode>)")
@@ -104,9 +114,11 @@ def main(argv=None) -> int:
     try:
         with (out_dir / "runs.jsonl").open("w", encoding="utf-8") as out:
             for seed in a.seeds:
+                budget = {k: v for k, v in (("event_token_pool", a.event_token_pool),
+                                            ("procedure_reserve", a.procedure_reserve),
+                                            ("answer_reserve", a.answer_reserve)) if v is not None}
                 cfg = Config(agents=True, seed=seed, tools_url=tools_url, n_ctx_agents=a.n_ctx_agents,
-                             max_call_tokens=a.max_call_tokens, deadline_s=a.deadline_s,
-                             trace_thinking=a.trace_thinking, **fault[a.mode])
+                             deadline_s=a.deadline_s, trace_thinking=a.trace_thinking, **budget, **fault[a.mode])
                 if a.server:
                     backend = ServerBackend(a.server, model_file=a.model_file)
                     cfg.budget_tokenizer, cfg.canary = "server", a.canary or "canary_server_integrity.json"
@@ -139,11 +151,11 @@ def main(argv=None) -> int:
                            "evidence_answer": ev.get("answer"), "procedure_answer": pr.get("answer"),
                            "tool_calls": rec.get("represent", {}).get("tool_calls", []) + pr.get("tool_calls", []),
                            "rounds": pr.get("rounds"),
-                           "model_calls": ([{"agent": "evidence", "tokens": ev.get("tokens"), "finish": ev.get("finish"),
-                                             "seconds": round(ev.get("ms", 0) / 1e3, 2)}] if ev else [])
-                           + [{"agent": "procedure", "tokens": c["tokens"], "finish": c["finish"],
-                               "seconds": round(c["ms"] / 1e3, 2), "answer": c["answer"]}
-                              for c in pr.get("model_calls", [])],
+                           "model_calls": ([{"agent": "evidence", "seconds": round(ev.get("ms", 0) / 1e3, 2),
+                                             **{k: ev.get(k) for k in CALL_FIELDS}}] if "tokens" in ev else [])
+                           + [{"agent": "procedure", "seconds": round(c["ms"] / 1e3, 2), "answer": c["answer"],
+                               **{k: c.get(k) for k in CALL_FIELDS}} for c in pr.get("model_calls", [])],
+                           "budget": {k: v for k, v in rec.get("budget", {}).items() if k not in ("win", "stage", "seed")},
                            "tokens": {"evidence": ev.get("tokens"), "procedure": pr.get("tokens")},
                            "finish": {"evidence": ev.get("finish"), "procedure": pr.get("finish")},
                            "seconds": {"event": seconds, "evidence": round(ev.get("ms", 0) / 1e3, 2),
@@ -166,8 +178,12 @@ def main(argv=None) -> int:
     finally:
         if tools:
             tools.stop()
+    b = next((r["budget"] for r in rows if r.get("budget")), {})
     head = (f"{'STAND-IN (rule-based, not a model). ' if stand_in else ''}Agent mode, label {a.label}, "
-            f"fault {a.fault} ({a.mode}), windows {len(a.windows)}, seeds {a.seeds}.")
+            f"fault {a.fault} ({a.mode}), windows {len(a.windows)}, seeds {a.seeds}. Token budget per event: pool "
+            f"{b.get('pool')}, answer reserve {b.get('answer_reserve')} per call, procedure reserve "
+            f"{b.get('procedure_reserve')} ({b.get('deadline_s')} s at {b.get('gen_tokens_per_s')} tokens/s less "
+            f"{b.get('prompt_reserve_tokens')}).")
     text = head + "\n\n" + table(rows, a.seeds) + "\n"
     (out_dir / "table.md").write_text(text, encoding="utf-8", newline="\n")
     print(text)

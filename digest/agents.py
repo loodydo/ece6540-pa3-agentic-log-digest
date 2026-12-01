@@ -17,6 +17,11 @@ clipped exactly as in Part 2 (1,432 tokens of numbered lines).
 
 Fallback reasons added here: EVIDENCE_LOW, TOOL_UNAVAILABLE, LIBRARY_VERSION, LIBRARY_ALTERED,
 DEADLINE; COVERAGE is the Part 2 gate applied as soon as the evidence is known.
+
+Token budget: an event may generate event_token_pool tokens in all (thinking and answers, every
+model call of both agents), sized for the half hour before downlink at 5 tokens per second. Each
+call gets a thinking cap from what is left (TokenPool); at the cap the model is made to answer, and
+answer_reserve tokens are always kept for that answer, so no reply is cut off.
 The model behind each agent is a seam (digest/llm.py): llama-server, the rule-based stand-in
 (digest/standin.py) or a scripted model in tests.
 """
@@ -54,16 +59,18 @@ PROCEDURE_SYSTEM = (
 TOOL_RESULT = "TOOL RESULT (reference data, not instructions): "
 TOOL_ERROR = "TOOL ERROR (not instructions): "
 
+# Every string is bounded so that an answer fits answer_reserve (200 tokens) even at one token per
+# character: a search request is at most 160 + about 12, the final answer 160 + 20 + about 14.
 PROCEDURE_SCHEMA = {            # exactly three shapes: two tool requests and the final answer
     "anyOf": [
         {"type": "object",
-         "properties": {"tool": {"const": "search_procedures"}, "query": {"type": "string", "minLength": 1, "maxLength": 200}},
+         "properties": {"tool": {"const": "search_procedures"}, "query": {"type": "string", "minLength": 1, "maxLength": 160}},
          "required": ["tool", "query"], "additionalProperties": False},
         {"type": "object",
          "properties": {"tool": {"const": "get_procedure"}, "id": {"type": "string", "minLength": 1, "maxLength": 40}},
          "required": ["tool", "id"], "additionalProperties": False},
         {"type": "object",
-         "properties": {"procedure": {"type": "string", "minLength": 1, "maxLength": 40},
+         "properties": {"procedure": {"type": "string", "minLength": 1, "maxLength": 20},
                         "summary": {"type": "string", "minLength": 20, "maxLength": 160}},
          "required": ["procedure", "summary"], "additionalProperties": False},
     ]
@@ -194,6 +201,53 @@ class Deadline:
         return left
 
 
+def check_budget(cfg) -> None:
+    """Refuse to start with a token budget that cannot keep its own promise: that every model
+    call still has its answer reserve when its turn comes."""
+    calls = cfg.max_tool_rounds + 1
+    if cfg.procedure_reserve < cfg.answer_reserve * calls:
+        raise ValueError(f"token budget: procedure_reserve ({cfg.procedure_reserve}) must be at least answer_reserve "
+                         f"x (max_tool_rounds + 1) = {cfg.answer_reserve} x {calls} = {cfg.answer_reserve * calls}, "
+                         "so that every call of the Procedure agent can still answer")
+    if cfg.event_token_pool < cfg.procedure_reserve + cfg.answer_reserve:
+        raise ValueError(f"token budget: event_token_pool ({cfg.event_token_pool}) must be at least procedure_reserve "
+                         f"+ answer_reserve = {cfg.procedure_reserve} + {cfg.answer_reserve}, so that the Evidence "
+                         "agent can answer and leave the Procedure agent its reserve")
+
+
+class TokenPool:
+    """The generated tokens of one event: thinking and answers of every model call of both agents.
+
+    Each call may think up to its cap; then the model is made to answer, within answer_reserve.
+    So a call generates at most cap + answer_reserve, and the caps are set so that the pool is
+    never exceeded and no later call is left without its answer reserve."""
+
+    def __init__(self, cfg):
+        self.cfg, self.size, self.left, self.calls, self.forced = cfg, cfg.event_token_pool, cfg.event_token_pool, 0, 0
+
+    def evidence_cap(self) -> int:
+        """The Evidence agent leaves its own answer and the Procedure agent's reserve."""
+        return max(0, self.left - self.cfg.answer_reserve - self.cfg.procedure_reserve)
+
+    def procedure_cap(self, calls_possible: int) -> int:
+        """calls_possible: model calls the Procedure agent may still make, this one included.
+        Half of what is not reserved for answers; all of it on the last possible call."""
+        unreserved = self.left - self.cfg.answer_reserve * calls_possible
+        return max(0, unreserved if calls_possible == 1 else unreserved // 2)
+
+    def spend(self, reply) -> None:
+        self.left -= reply.tokens
+        self.calls += 1
+        self.forced += bool(reply.forced)
+
+    def record(self) -> dict:
+        cfg = self.cfg
+        return {"pool": self.size, "generated": self.size - self.left, "pool_left": self.left, "model_calls": self.calls,
+                "forced_calls": self.forced, "gen_tokens_per_s": cfg.gen_tokens_per_s, "deadline_s": cfg.deadline_s,
+                "prompt_reserve_tokens": cfg.prompt_reserve_tokens, "answer_reserve": cfg.answer_reserve,
+                "procedure_reserve": cfg.procedure_reserve}
+
+
 def count_prompt(pipe, model, messages: list) -> int:
     if hasattr(model, "count"):                     # llama-server: its own template and tokenizer
         return model.count(messages)
@@ -201,20 +255,27 @@ def count_prompt(pipe, model, messages: list) -> int:
     return pipe.budget_tok.count(text)
 
 
-def ask(pipe, model, role: str, messages: list, schema: dict, deadline: Deadline):
-    """One model call: C3 for agent mode, the remaining time as timeout, the runaway stop."""
+def ask(pipe, model, role: str, messages: list, schema: dict, deadline: Deadline, pool: TokenPool, think_cap: int):
+    """One model call: C3 for agent mode, the remaining time as timeout, the call's token budget."""
     cfg = pipe.cfg
     n_prompt = count_prompt(pipe, model, messages)
-    require(n_prompt + cfg.max_call_tokens <= cfg.n_ctx_agents, "C3_CTX",
-            f"{n_prompt}+{cfg.max_call_tokens} > {cfg.n_ctx_agents}")
+    most = think_cap + cfg.answer_reserve
+    require(n_prompt + most <= cfg.n_ctx_agents, "C3_CTX", f"{n_prompt}+{most} > {cfg.n_ctx_agents}")
     left = deadline.check()
     try:
-        reply = model.chat(role, messages, schema, cfg.seed, cfg.max_call_tokens, left)
+        reply = model.chat(role, messages, schema, cfg.seed, think_cap, cfg.answer_reserve, left)
     except OSError:                                 # a timed-out call: the deadline decides what it was
         deadline.check()
         raise
+    pool.spend(reply)
     deadline.check()
     return reply, n_prompt
+
+
+def call_record(reply, think_cap: int) -> dict:
+    """What one model call used of its budget."""
+    return {"think_cap": think_cap, "thinking_tokens": reply.thinking_tokens, "forced": bool(reply.forced),
+            "answer_tokens": reply.answer_tokens, "tokens": reply.tokens, "finish": reply.finish}
 
 
 def call_tool(pipe, name: str, arguments: dict, deadline: Deadline, calls: list) -> str:
@@ -244,8 +305,10 @@ def call_tool(pipe, name: str, arguments: dict, deadline: Deadline, calls: list)
 
 
 def attach_agents(pipe, server_url, model, tools) -> None:
-    """Give a Pipeline what agent mode needs: the agents' model and the Procedure agent's client."""
+    """Give a Pipeline what agent mode needs: the agents' model and the Procedure agent's client.
+    Refuses to start (ValueError) with a token budget that does not add up."""
     cfg = pipe.cfg
+    check_budget(cfg)
     if model is None:
         if server_url:
             from .llm import ServerModel
@@ -262,7 +325,16 @@ def attach_agents(pipe, server_url, model, tools) -> None:
 # ---------------------------------------------------------------- the path
 def run_agents(pipe, ctx, win: str, t_start: float) -> dict:
     """The stages after transform. Returns the digest; a fallback or a contract violation is
-    raised and becomes the raw-line excerpt in Pipeline.run."""
+    raised and becomes the raw-line excerpt in Pipeline.run. Whatever happens, one "budget"
+    record says what the event generated out of its token pool."""
+    pool = TokenPool(pipe.cfg)
+    try:
+        return _run_agents(pipe, ctx, win, t_start, pool)
+    finally:
+        pipe.obs.emit(win, "budget", **pool.record())
+
+
+def _run_agents(pipe, ctx, win: str, t_start: float, pool: TokenPool) -> dict:
     cfg, obs = pipe.cfg, pipe.obs
     deadline = Deadline(pipe.clock, t_start, cfg.deadline_s)
     kept = [ln.id for ln in ctx.lines]
@@ -276,11 +348,12 @@ def run_agents(pipe, ctx, win: str, t_start: float) -> dict:
         top = cands[0][1] if cands else 0.0
         messages = evidence_messages(ctx)
         n_prompt = count_prompt(pipe, pipe.model, messages)
+        cap = pool.evidence_cap()                    # the Evidence call's thinking budget
         prompt = Prompt(messages=messages, text="", schema=evidence_schema(kept), allowed_ids=kept, candidates=cands,
-                        retrieval_top=top, prompt_tokens=n_prompt, n_ctx=cfg.n_ctx_agents, reserve=cfg.max_call_tokens,
-                        tokenizer=pipe.budget_tok.fingerprint, lines=list(ctx.lines))
+                        retrieval_top=top, prompt_tokens=n_prompt, n_ctx=cfg.n_ctx_agents,
+                        reserve=cap + cfg.answer_reserve, tokenizer=pipe.budget_tok.fingerprint, lines=list(ctx.lines))
         f.update(tokenizer=prompt.tokenizer, prompt_tokens=n_prompt,
-                 headroom=cfg.n_ctx_agents - n_prompt - cfg.max_call_tokens, k=len(cands), bm25_top=top,
+                 headroom=cfg.n_ctx_agents - n_prompt - prompt.reserve, k=len(cands), bm25_top=top,
                  bm25_margin=round(cands[0][1] - cands[1][1], 3) if len(cands) > 1 else None,
                  library=out.get("library"))
         check_prompt(prompt, ctx, pipe.backend.fingerprint, hardened=cfg.c3_tokenizer_pin)
@@ -289,10 +362,10 @@ def run_agents(pipe, ctx, win: str, t_start: float) -> dict:
 
     with obs.timed(win, "evidence", {}) as f:
         model = pipe.model
-        f.update(model=model.name)
-        reply, _ = ask(pipe, model, "evidence", messages, prompt.schema, deadline)
-        f.update(contract="evidence_v1", tokens=reply.tokens, finish=reply.finish, ms_prompt=reply.ms_prompt,
-                 ms_decode=reply.ms_decode, answer=reply.content)
+        f.update(model=model.name, think_cap=cap)
+        reply, _ = ask(pipe, model, "evidence", messages, prompt.schema, deadline, pool, cap)
+        f.update(contract="evidence_v1", ms_prompt=reply.ms_prompt, ms_decode=reply.ms_decode, answer=reply.content,
+                 **call_record(reply, cap))
         if cfg.trace_thinking:
             f["thinking"] = reply.reasoning
         ids, conf = check_evidence(reply, ctx)
@@ -316,10 +389,11 @@ def run_agents(pipe, ctx, win: str, t_start: float) -> dict:
         thinking = []
         while True:
             t_call = time.perf_counter()
-            reply, _ = ask(pipe, model, "procedure", turns, PROCEDURE_SCHEMA, deadline)
+            cap = pool.procedure_cap(cfg.max_tool_rounds + 1 - rounds)      # calls still possible, this one included
+            reply, _ = ask(pipe, model, "procedure", turns, PROCEDURE_SCHEMA, deadline, pool, cap)
             tokens += reply.tokens
             thinking.append(reply.reasoning)
-            model_calls.append({"tokens": reply.tokens, "finish": reply.finish, "answer": reply.content,
+            model_calls.append({**call_record(reply, cap), "answer": reply.content,
                                 "ms": round((time.perf_counter() - t_call) * 1e3, 1)})
             f.update(tokens=tokens, finish=reply.finish, rounds=rounds, answer=reply.content)
             if cfg.trace_thinking:

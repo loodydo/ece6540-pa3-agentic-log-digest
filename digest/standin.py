@@ -43,7 +43,8 @@ def ranked(lines: list, fault_id: str) -> list:
 class StandInModel:
     name = "stand-in (rule-based, not a model)"
 
-    def chat(self, role: str, messages: list, schema: dict, seed: int, max_tokens: int, timeout: float) -> Reply:
+    def chat(self, role: str, messages: list, schema: dict, seed: int, think_cap: int, answer_reserve: int,
+             timeout: float) -> Reply:
         answer = self.evidence(messages) if role == "evidence" else self.procedure(messages)
         return Reply(json.dumps(answer, separators=(",", ":")))
 

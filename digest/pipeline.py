@@ -52,9 +52,15 @@ class Config:
     # Part 3: two agents and a tool server (digest/agents.py). Inert unless agents is True.
     agents: bool = False               # Evidence agent -> hand-off -> Procedure agent with tools
     n_ctx_agents: int = 16384          # context of an agent-mode model server (32768 for the 27B)
-    max_call_tokens: int = 8192        # runaway stop per model call (16384 for the 27B), not a budget
     deadline_s: float = 1800.0         # per event, from the start of run(); then fallback DEADLINE
     max_tool_rounds: int = 4           # runaway stop for the Procedure agent's tool loop
+    # Token budget per event: the half hour before downlink at the slow end of 5 to 7 tokens/s.
+    gen_tokens_per_s: float = 5.0      # generation speed the budget is sized for
+    prompt_reserve_tokens: int = 2000  # allowance for reading prompts and for tool calls
+    event_token_pool: int = 7000       # generated tokens per event, thinking and answers, all calls
+                                       # of both agents (= deadline_s * gen_tokens_per_s - prompt_reserve_tokens)
+    answer_reserve: int = 200          # per model call, set aside before any thinking is allowed
+    procedure_reserve: int = 2500      # what the Evidence agent must leave for the Procedure agent
     seed: int = 0                      # sent with every sampled call, written in every stage record
     tools_url: str = "http://127.0.0.1:8765/mcp"   # procedure-library server (proclib/server.py)
     library_pin: bool = True           # FI-5: refuse tool results that are not the pinned library

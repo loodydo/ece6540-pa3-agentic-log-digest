@@ -5,8 +5,9 @@
 
 27b          the owner's own %LLM_HOME%\\scripts\\start-bonsai2.cmd, unchanged, with
              "-c 32768 --cache-ram 0" appended: context 32768, one slot, no host prompt cache.
-             Runaway stop 16384 tokens per call.
-2b, 4b, 9b   scripts/start-bonsai2-<size>.cmd: context 16384, runaway stop 8192 tokens per call.
+2b, 4b, 9b   scripts/start-bonsai2-<size>.cmd: context 16384.
+The token budget per event is the pipeline's (Config.event_token_pool, 7000 by default); the suite
+runner's --event-token-pool, --procedure-reserve and --answer-reserve change it for a run.
 
     python scripts/run_agents.py 27b --exec python eval/evalkit.py run --config eval/eval_pa3_27b.json
     python scripts/run_agents.py 27b --model-card results/model_card_27b.json --exec
@@ -143,7 +144,7 @@ def main() -> int:
             if canary is None:
                 return 4
         cmd = [sys.executable, "scripts/run_agents_suite.py", "--server", url, "--model-file", gguf, "--canary", canary,
-               "--n-ctx-agents", "32768" if big else "16384", "--max-call-tokens", "16384" if big else "8192"]
+               "--n-ctx-agents", "32768" if big else "16384"]
         if "--label" not in rest:
             cmd += ["--label", size]
         rc = subprocess.call(cmd + rest, cwd=ROOT, env=env)
