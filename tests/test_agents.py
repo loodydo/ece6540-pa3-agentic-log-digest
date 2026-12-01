@@ -120,7 +120,9 @@ def test_stage_records_and_seed(tools):
     assert {"tokens", "finish", "ms", "n_cited", "conf"} <= set(rec["evidence"]) and rec["evidence"]["conf"] == "OK"
     assert {"n_lines", "bytes"} <= set(rec["handoff"])
     assert {"rounds", "tool_calls", "tokens", "finish", "ms"} <= set(rec["procedure"]) and rec["procedure"]["rounds"] == 1
-    assert set(rec["procedure"]["tool_calls"][0]) == {"name", "arguments", "ok", "attempt", "ms"}
+    assert set(rec["procedure"]["tool_calls"][0]) == {"name", "arguments", "ok", "attempt", "ms", "returned"}
+    assert rec["procedure"]["tool_calls"][0]["returned"][0] == "PROC-EPS-012A"
+    assert [c["finish"] for c in rec["procedure"]["model_calls"]] == ["stop", "stop"]
     assert rec["represent"]["tool_calls"][0]["name"] == "search_procedures" and rec["represent"]["bm25_top"] >= 4.5
     assert rec["policy"]["gates"] == {"retrieval": True, "bytes": True, "coverage": True, "grounding": True}
     assert rec["transform"]["budget"] == Config().line_budget == 1432
@@ -410,3 +412,29 @@ def test_suite_runner_and_quickstart_with_the_standin(tmp_path, capsys):
     shown = capsys.readouterr().out
     assert "not a model" in shown and shown.count('"conf":"OK"') == 2 and '"why":["RETRIEVAL"]' in shown
     assert "tool call by the Procedure agent: search_procedures" in shown
+
+
+def test_evalkit_wrapper_on_a_development_window(tmp_path):
+    """eval/run_case_pa3.py with the stand-in: normal tool state, then a made-up outage state.
+    Only a development window is used; nothing under eval/windows is touched."""
+    import os
+    import subprocess
+    window = tmp_path / "DEV0.json"
+    window.write_text(json.dumps(SUITE[0][0]), encoding="utf-8")
+    states = tmp_path / "states.json"
+    states.write_text(json.dumps({"OTHER": "outage"}), encoding="utf-8")
+    env = dict(os.environ, DIGEST_TOOL_STATES=str(states), DIGEST_TRACE_DIR=str(tmp_path / "traces"), DIGEST_SEED="5")
+    cmd = [sys.executable, str(ROOT / "eval" / "run_case_pa3.py"), "--trace", str(window)]
+    out = subprocess.run(cmd, cwd=ROOT / "eval", env=env, capture_output=True, text=True, timeout=120)
+    d = json.loads(out.stdout)
+    assert out.returncode == 0 and d["conf"] == "OK" and d["proc"] == "PROC-EPS-012A"
+    trace = [json.loads(x) for x in (tmp_path / "traces" / "DEV0.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert all(r["seed"] == 5 for r in trace) and {"evidence", "handoff", "procedure", "output"} <= {r["stage"] for r in trace}
+    assert [json.loads(x) for x in out.stderr.splitlines()] == trace          # the file is the whole stderr trace
+    states.write_text(json.dumps({"DEV0": "outage"}), encoding="utf-8")
+    out = subprocess.run(cmd, cwd=ROOT / "eval", env=env, capture_output=True, text=True, timeout=120)
+    d = json.loads(out.stdout)
+    assert out.returncode == 0 and d["conf"] == "LOW" and d["why"] == ["TOOL_UNAVAILABLE"] and d["excerpt"]
+    trace = [json.loads(x) for x in (tmp_path / "traces" / "DEV0.jsonl").read_text(encoding="utf-8").splitlines()]
+    calls = [c for r in trace if r["win"] == "W000" for c in r.get("tool_calls", [])]
+    assert [(c["ok"], c["attempt"]) for c in calls] == [(True, 1), (False, 3)]   # retrieval answered, then the outage

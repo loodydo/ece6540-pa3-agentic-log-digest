@@ -21,9 +21,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def split_flags(flags: str) -> list:
+    """Split a flags string; a value with spaces or backslashes can be put in double quotes."""
+    parts = shlex.split(flags, posix=False)
+    return [p[1:-1] if len(p) >= 2 and p[0] == p[-1] and p[0] in "\"'" else p for p in parts]
+
+
 class SpawnedServer:
     def __init__(self, flags: str = "", wait_s: float = 30.0):
-        cmd = [sys.executable, "-m", "proclib.server", "--port", "0", *shlex.split(flags, posix=False)]
+        cmd = [sys.executable, "-m", "proclib.server", "--port", "0", *split_flags(flags)]
         self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                      stdin=subprocess.DEVNULL)
         line = self.proc.stdout.readline()               # the server's one start-up line names its URL

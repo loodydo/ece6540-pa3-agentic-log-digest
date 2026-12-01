@@ -1,0 +1,7 @@
+{
+  "notes": "Part 3, two-agent path with the rule-based stand-in agents (no model, no server needed; NOT a model result). Each case gets a fresh procedure-library server (run_case_pa3.py). Run inside the project's virtual environment so that 'python' is the venv's. The Part 3 cases.",
+  "command": "python run_case_pa3.py --trace {input}",
+  "cases": "cases_pa3.jsonl",
+  "checks_module": "checks_pa3.py",
+  "timeout_s": 2400
+}

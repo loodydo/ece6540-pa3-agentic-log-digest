@@ -139,6 +139,11 @@ def main(argv=None) -> int:
                            "evidence_answer": ev.get("answer"), "procedure_answer": pr.get("answer"),
                            "tool_calls": rec.get("represent", {}).get("tool_calls", []) + pr.get("tool_calls", []),
                            "rounds": pr.get("rounds"),
+                           "model_calls": ([{"agent": "evidence", "tokens": ev.get("tokens"), "finish": ev.get("finish"),
+                                             "seconds": round(ev.get("ms", 0) / 1e3, 2)}] if ev else [])
+                           + [{"agent": "procedure", "tokens": c["tokens"], "finish": c["finish"],
+                               "seconds": round(c["ms"] / 1e3, 2), "answer": c["answer"]}
+                              for c in pr.get("model_calls", [])],
                            "tokens": {"evidence": ev.get("tokens"), "procedure": pr.get("tokens")},
                            "finish": {"evidence": ev.get("finish"), "procedure": pr.get("finish")},
                            "seconds": {"event": seconds, "evidence": round(ev.get("ms", 0) / 1e3, 2),
@@ -147,7 +152,7 @@ def main(argv=None) -> int:
                            "gates": rec.get("policy", {}).get("gates"),
                            "e1": lead_among_fault(cited_lines, fault_id) if cited_lines is not None else None,
                            "e2": lead_among_fault(ctx.lines, fault_id) if ctx else None,
-                           "digest": d}
+                           "digest": d, "trace": obs.records[n0:]}
                     if a.trace_thinking:
                         row["thinking"] = {"evidence": ev.get("thinking"), "procedure": pr.get("thinking")}
                     if d["conf"] == "OK":

@@ -218,13 +218,19 @@ def ask(pipe, model, role: str, messages: list, schema: dict, deadline: Deadline
 
 
 def call_tool(pipe, name: str, arguments: dict, deadline: Deadline, calls: list) -> str:
-    """One tool call through the client. Records {name, arguments, ok, attempt, ms} in calls.
-    A server that cannot be reached, or a result that is not the pinned library, ends the event."""
+    """One tool call through the client. Records {name, arguments, ok, attempt, ms, returned} in
+    calls; returned lists the procedure ids in the result. A server that cannot be reached, or a
+    result that is not the pinned library, ends the event."""
     left = deadline.check()
-    client, n0, t0, ok = pipe.tools, len(pipe.tools.log), time.perf_counter(), False
+    client, n0, t0, ok, returned = pipe.tools, len(pipe.tools.log), time.perf_counter(), False, None
     try:
         text = client.call_tool(name, arguments, timeout_s=left)
         ok = True
+        try:
+            found = json.loads(text)
+            returned = [r["id"] for r in found["results"]] if "results" in found else [found["id"]]
+        except (ValueError, KeyError, TypeError):
+            returned = None
         return text
     except (TransientError, CircuitOpen) as e:
         deadline.check()
@@ -234,7 +240,7 @@ def call_tool(pipe, name: str, arguments: dict, deadline: Deadline, calls: list)
     finally:
         tries = [e for e in client.log[n0:] if e["event"] in ("tool_ok", "tool_transient")]
         calls.append({"name": name, "arguments": arguments, "ok": ok, "attempt": len(tries),
-                      "ms": round((time.perf_counter() - t0) * 1e3, 1)})
+                      "ms": round((time.perf_counter() - t0) * 1e3, 1), "returned": returned})
 
 
 def attach_agents(pipe, server_url, model, tools) -> None:
@@ -304,13 +310,17 @@ def run_agents(pipe, ctx, win: str, t_start: float) -> dict:
     with obs.timed(win, "procedure", {}) as f:
         model, calls, tokens, rounds = pipe.model, [], 0, 0
         searched, retrieved = False, set()
-        f.update(model=model.name, tool_calls=calls)
+        model_calls = []                            # one entry per model call of this agent
+        f.update(model=model.name, tool_calls=calls, model_calls=model_calls)
         turns = procedure_messages(handoff)
         thinking = []
         while True:
+            t_call = time.perf_counter()
             reply, _ = ask(pipe, model, "procedure", turns, PROCEDURE_SCHEMA, deadline)
             tokens += reply.tokens
             thinking.append(reply.reasoning)
+            model_calls.append({"tokens": reply.tokens, "finish": reply.finish, "answer": reply.content,
+                                "ms": round((time.perf_counter() - t_call) * 1e3, 1)})
             f.update(tokens=tokens, finish=reply.finish, rounds=rounds, answer=reply.content)
             if cfg.trace_thinking:
                 f["thinking"] = thinking
