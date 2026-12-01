@@ -137,7 +137,7 @@ def make_handler(chunks: dict[str, str], delay_ms: int):
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
-            except (BrokenPipeError, ConnectionResetError):
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 pass  # client gave up (timeout injection)
 
     return Handler

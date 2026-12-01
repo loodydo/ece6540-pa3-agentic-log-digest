@@ -78,3 +78,20 @@ python -m unittest -v tests.test_pipeline
 | `inject_cascade_*` | Triage forced to a healthy channel with HIGH confidence | Cascading |
 
 `*_unprotected` runs switch off the control that catches the injected failure, so you can see it propagate. `*_protected` runs keep the control on.
+
+## Results in `results/` (Nov 30 2026)
+
+Model: Bonsai 2 27B (Ternary-Bonsai-2-27B, PQ2_0 GGUF) on the PrismML llama.cpp fork (stock llama.cpp can't load this format), RTX 5060 Ti 16 GB, thinking off (`LLM_NO_THINK=1`), temperature 0. Files are prefixed `bonsai2-27b`. Any other chat model works for a re-run, but the numbers will differ.
+
+| Experiment | Windows | Correct digests | Fallbacks | Confident wrong |
+|---|---|---|---|---|
+| canary | 3 | picks `full` mode | | |
+| baseline (full mode) | 12 | 7 | 5 | 0 |
+| scoped mode | 12 | 8 | 4 | 0 |
+| inject_poison_unprotected | 3 | 0 | 1 | 2 |
+| inject_poison_protected | 3 | 0 | 3 | 0 |
+| inject_timeout | 12 | 0 | 12 | 0 |
+| inject_cascade_unprotected | 6 | 0 | 0 | 6 |
+| inject_cascade_protected | 6 | 0 | 6 | 0 |
+
+One fallback in each 12-window run is expected: case A02's channel isn't in the dictionary.
