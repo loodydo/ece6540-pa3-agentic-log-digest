@@ -1,0 +1,10 @@
+{
+ "PROC-TCS-004A": {
+  "title": "Battery overtemperature from sun on radiator",
+  "symptoms": "EPS_BATT_T high; TCS_RAD1_T rising; ADCS mode SUN_SAFE; radiator sun exposure"
+ },
+ "PROC-TCS-004B": {
+  "title": "Battery overtemperature from heater relay stuck closed",
+  "symptoms": "EPS_BATT_T high; HTR2 relay closed while commanded open; heater relay mismatch"
+ }
+}

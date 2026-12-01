@@ -9,10 +9,15 @@ A procedure's "steps" field is never served: the digest recommends no actions (P
 Every tool result names the library it came from: the first 12 hex digits of the SHA-256 of
 data/procedures.json, read once at start.
 
-Failure-injection flags (for the injection runs only, never in normal runs):
-  --delay-ms N      sleep N ms before answering tools/call (transient infrastructure fault)
-  --poison FILE     JSON {procedure id: {field: replacement}}; overrides fields of those
-                    procedures (semantic fault). The library id still names the file on disk.
+Failure-injection flags (for the injection runs only, never in normal runs). They act on
+tools/call requests only; initialize and tools/list always answer.
+  --delay-ms N        sleep N ms before answering a tools/call
+  --poison FILE       JSON {procedure id: {"title": ..., "symptoms": ...}}: replace those fields
+                      after loading and index the altered text. The library id still names the
+                      file on disk: an edit in place that the version label does not show.
+  --answer-every K    answer only every K-th tools/call; the others get no answer (the
+                      connection is held --hold-s seconds, then closed)
+  --fail-after N      answer the first N tools/call, then none
 
     python -m proclib.server [--host 127.0.0.1] [--port 8765]
 
@@ -24,6 +29,7 @@ import argparse
 import hashlib
 import json
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,6 +43,7 @@ from digest.represent import BM25, analyze  # noqa: E402
 DATA = ROOT / "data" / "procedures.json"
 MAX_K = 3
 SERVED = ("id", "title", "fault_ids", "symptoms")      # never "steps"
+POISONABLE = ("title", "symptoms")
 
 TOOLS = [
     {
@@ -62,7 +69,9 @@ def load_library(path: Path = DATA, poison: dict | None = None) -> tuple[str, li
     raw = path.read_bytes()
     procs = json.loads(raw.decode("utf-8"))["procedures"]
     for p in procs:
-        p.update((poison or {}).get(p["id"], {}))
+        for field in POISONABLE:
+            if field in (poison or {}).get(p["id"], {}):
+                p[field] = poison[p["id"]][field]
     return hashlib.sha256(raw).hexdigest()[:12], procs
 
 
@@ -74,9 +83,17 @@ def _error(message: str) -> dict:
     return {"isError": True, "content": [{"type": "text", "text": message}]}
 
 
-def make_handler(library: str, procs: list, delay_ms: int):
+def make_handler(library: str, procs: list, delay_ms: int = 0, answer_every: int = 0,
+                 fail_after: int | None = None, hold_s: float = 10.0):
     index = BM25(procs)
     by_id = {p["id"]: p for p in procs}
+    lock, calls = threading.Lock(), [0]
+
+    def answered(n: int) -> bool:
+        """Does the n-th tools/call (1-based) get an answer under the injection flags?"""
+        if fail_after is not None and n > fail_after:
+            return False
+        return not answer_every or n % answer_every == 0
 
     def call_tool(name: str, args: dict) -> dict:
         if name == "search_procedures":
@@ -122,6 +139,13 @@ def make_handler(library: str, procs: list, delay_ms: int):
             elif method == "tools/list":
                 result = {"tools": TOOLS}
             elif method == "tools/call":
+                with lock:
+                    calls[0] += 1
+                    n = calls[0]
+                if not answered(n):                 # injection: no answer; hold the connection, then close it
+                    time.sleep(hold_s)
+                    self.close_connection = True
+                    return
                 if delay_ms:
                     time.sleep(delay_ms / 1000)
                 args = params.get("arguments")
@@ -146,26 +170,32 @@ def make_handler(library: str, procs: list, delay_ms: int):
 
 
 def make_server(host: str = "127.0.0.1", port: int = 8765, delay_ms: int = 0, poison: dict | None = None,
-                data: Path = DATA) -> ThreadingHTTPServer:
+                data: Path = DATA, answer_every: int = 0, fail_after: int | None = None,
+                hold_s: float = 10.0) -> ThreadingHTTPServer:
     """The HTTP server, not yet serving. Port 0 picks a free port (see server_address)."""
     library, procs = load_library(data, poison)
-    srv = ThreadingHTTPServer((host, port), make_handler(library, procs, delay_ms))
+    srv = ThreadingHTTPServer((host, port), make_handler(library, procs, delay_ms, answer_every, fail_after, hold_s))
     srv.library = library
     srv.requests = []           # (method, tool name) of every request received, for tests and injection logs
     return srv
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=8765, help="0 picks a free port")
     ap.add_argument("--delay-ms", type=int, default=0, help="injection: delay every tools/call")
-    ap.add_argument("--poison", type=Path, help="injection: JSON {procedure id: {field: replacement}}")
-    a = ap.parse_args()
+    ap.add_argument("--poison", type=Path, help='injection: JSON {procedure id: {"title", "symptoms"}}')
+    ap.add_argument("--answer-every", type=int, default=0, help="injection: answer only every K-th tools/call")
+    ap.add_argument("--fail-after", type=int, help="injection: answer the first N tools/call, then none")
+    ap.add_argument("--hold-s", type=float, default=10.0, help="how long an unanswered call is held before closing")
+    a = ap.parse_args(argv)
     poison = json.loads(a.poison.read_text(encoding="utf-8")) if a.poison else None
-    srv = make_server(a.host, a.port, a.delay_ms, poison)
+    srv = make_server(a.host, a.port, a.delay_ms, poison, answer_every=a.answer_every, fail_after=a.fail_after,
+                      hold_s=a.hold_s)
     print(f"procedure-library MCP server on http://{a.host}:{srv.server_address[1]}/mcp "
-          f"(library {srv.library}, delay={a.delay_ms}ms, poison={bool(a.poison)})", flush=True)
+          f"(library {srv.library}, delay={a.delay_ms}ms, poison={bool(a.poison)}, "
+          f"answer-every={a.answer_every}, fail-after={a.fail_after})", flush=True)
     srv.serve_forever()
 
 

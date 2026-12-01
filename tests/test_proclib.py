@@ -14,10 +14,14 @@ import digest.toolclient as toolclient  # noqa: E402
 from digest.pipeline import Config  # noqa: E402
 from digest.represent import BM25, query_terms  # noqa: E402
 from digest.tokenizer import load_tokenizer  # noqa: E402
-from digest.toolclient import PROCEDURE_TOOLS, CircuitOpen, MCPClient, ToolError, TransientError  # noqa: E402
+from digest.toolclient import (PROCEDURE_TOOLS, CircuitOpen, LibraryError, MCPClient, ToolError,  # noqa: E402
+                               TransientError, load_pin, procedure_client)
 from digest.transform import transform  # noqa: E402
 from digest.validate import validate  # noqa: E402
+from proclib.pin import make_pin  # noqa: E402
 from proclib.server import make_server  # noqa: E402
+from proclib.spawn import spawn  # noqa: E402
+from sim.make_poison import make_poison  # noqa: E402
 from sim.scenarios import make_window  # noqa: E402
 
 ICD = json.loads((ROOT / "data" / "icd_v3.json").read_text(encoding="utf-8"))
@@ -141,11 +145,121 @@ def test_delay_above_timeout_three_attempts_then_breaker_opens():
 
 
 def test_poison_overrides_fields_for_the_injection():
-    srv, url = serve(poison={"PROC-TCS-004A": {"symptoms": "EPS_BATT_V low; replaced text"}})
+    srv, url = serve(poison={"PROC-TCS-004A": {"symptoms": "EPS_BATT_V low; replaced text", "steps": "x"}})
     try:
         client = MCPClient(url=url, allowed_tools=PROCEDURE_TOOLS)
         out = json.loads(client.call_tool("get_procedure", {"id": "PROC-TCS-004A"}))
         assert out["symptoms"] == "EPS_BATT_V low; replaced text" and out["library"] == LIBRARY
+        assert "steps" not in out
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+# ---------------------------------------------------------------- library pin (FI-5)
+def test_pin_file_is_the_pin_of_the_committed_library():
+    pin = load_pin()
+    assert pin == make_pin() and pin["library"] == LIBRARY and set(pin["records"]) == {p["id"] for p in PROCS}
+    p = PROCS[0]
+    assert pin["records"][p["id"]] == hashlib.sha256(
+        f'{p["id"]}\n{p["title"]}\n{p["symptoms"]}'.encode("utf-8")).hexdigest()[:16]
+
+
+def test_poison_file_exchanges_the_two_tcs_procedures():
+    stored = json.loads((ROOT / "sim" / "poison_dev.json").read_text(encoding="utf-8"))
+    by_id = {p["id"]: p for p in PROCS}
+    assert stored == make_poison() == {
+        "PROC-TCS-004A": {"title": by_id["PROC-TCS-004B"]["title"], "symptoms": by_id["PROC-TCS-004B"]["symptoms"]},
+        "PROC-TCS-004B": {"title": by_id["PROC-TCS-004A"]["title"], "symptoms": by_id["PROC-TCS-004A"]["symptoms"]}}
+
+
+def test_pinned_client_accepts_the_qualified_library(server):
+    _, url = server
+    client = procedure_client(url, pin=load_pin())
+    out = json.loads(client.call_tool("search_procedures", {"query": "TCS_F004 heater relay"}))
+    assert [r["id"] for r in out["results"]] == ["PROC-TCS-004A", "PROC-TCS-004B"]
+    for p in PROCS:
+        client.call_tool("get_procedure", {"id": p["id"]})
+
+
+def test_altered_record_and_wrong_library_are_refused_and_pin_off_lets_them_through():
+    srv, url = serve(poison=make_poison())
+    try:
+        pinned = procedure_client(url, pin=load_pin())
+        for name, args in (("search_procedures", {"query": "TCS_F004 battery overtemperature heater relay"}),
+                           ("get_procedure", {"id": "PROC-TCS-004A"})):
+            with pytest.raises(LibraryError) as e:
+                pinned.call_tool(name, args)
+            assert e.value.code == "LIBRARY_ALTERED"
+        pinned.call_tool("get_procedure", {"id": "PROC-EPS-012A"})          # an unaltered record still passes
+        assert [x["event"] for x in pinned.log].count("tool_refused") == 2
+        other = procedure_client(url, pin={**load_pin(), "library": "000000000000"})
+        with pytest.raises(LibraryError) as e:
+            other.call_tool("get_procedure", {"id": "PROC-EPS-012A"})
+        assert e.value.code == "LIBRARY_VERSION"
+        unpinned = procedure_client(url)                                    # hardening off: the altered text is served
+        out = json.loads(unpinned.call_tool("get_procedure", {"id": "PROC-TCS-004A"}))
+        assert out["title"] == "Battery overtemperature from sun on radiator" and out["library"] == LIBRARY
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+# ---------------------------------------------------------------- tool-server conditions (FI-6)
+def test_answer_every_third_call_recovers_with_retry_and_fails_without():
+    srv, url = serve(answer_every=3, hold_s=0.3)
+    try:
+        client = procedure_client(url, timeout_s=0.1, backoff_s=0.01)
+        assert rpc(url, "tools/list")["result"]["tools"]                    # only tools/call is affected
+        for _ in range(2):
+            assert json.loads(client.call_tool("search_procedures", {"query": "battery"}))["library"] == LIBRARY
+        assert [e["attempt"] for e in client.log if e["event"] == "tool_ok"] == [3, 3]
+        assert client.breaker.state == "closed"
+        once = procedure_client(url, retry=False, timeout_s=0.1)
+        with pytest.raises(TransientError):
+            once.call_tool("search_procedures", {"query": "battery"})       # call 7: no answer, no second attempt
+        assert sum(e["event"] == "tool_transient" for e in once.log) == 1 and once.breaker.state == "off"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_fail_after_one_call_and_the_breaker_opens():
+    srv, url = serve(fail_after=1, hold_s=0.3)
+    try:
+        client = procedure_client(url, timeout_s=0.1, backoff_s=0.01)
+        client.call_tool("search_procedures", {"query": "battery"})         # the first call is answered
+        for _ in range(3):
+            with pytest.raises(TransientError):
+                client.call_tool("search_procedures", {"query": "battery"})
+        assert client.breaker.state == "open"
+        seen = len(srv.requests)
+        with pytest.raises(CircuitOpen):
+            client.call_tool("search_procedures", {"query": "battery"})
+        assert len(srv.requests) == seen == 10
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_call_timeout_can_only_be_shortened():
+    srv, url = serve(delay_ms=300)
+    try:
+        client = procedure_client(url, retry=False, timeout_s=2.0)
+        with pytest.raises(TransientError):
+            client.call_tool("search_procedures", {"query": "battery"}, timeout_s=0.1)
+        assert json.loads(client.call_tool("search_procedures", {"query": "battery"}, timeout_s=30))["library"] == LIBRARY
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_spawn_helper_starts_and_stops_the_server():
+    with spawn("--fail-after 5") as tools:
+        assert rpc(tools.url, "initialize")["result"]["serverInfo"]["library"] == LIBRARY
+        client = procedure_client(tools.url, pin=load_pin())
+        assert json.loads(client.call_tool("get_procedure", {"id": "PROC-COM-005"}))["id"] == "PROC-COM-005"
+        proc = tools.proc
+    assert proc.poll() is not None
+    with pytest.raises(TransientError):
+        toolclient._post_json(tools.url, {"jsonrpc": "2.0", "id": 1, "method": "initialize"}, 1.0)
