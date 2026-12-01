@@ -101,6 +101,8 @@ event window ─► validate (C1) ─► transform (C2): numbered lines, clipped
   `LIBRARY_ALTERED`, `LIBRARY_VERSION`, `DEADLINE`, `C4_TRUNCATED`, `C3_CTX`.
 - **Known limits of the grounding gate.** It does not read the repeat count in `[x6 over 120s]`
   or the time column of a line, so a summary that quotes either is refused.
+- **Known limit of the answer schema.** It holds the summary to 160 characters. A longer summary
+  is cut there, and if the cut falls inside a number the grounding gate refuses it (case N03).
 
 ## Layout
 

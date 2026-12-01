@@ -76,16 +76,17 @@ def result_of(folder: str) -> dict:
     return {r["id"]: r for r in (describe(f, run / "traces") for f in sorted((run / "cases").glob("*.json")))}
 
 
-def result_text(r: dict | None) -> str:
+def result_text(r: dict | None, model: bool = True) -> str:
     if r is None:
         return "not run"
     sent = f"digest, procedure {r['proc']}" if r["conf"] == "OK" else (
         "raw-line fallback " + ",".join(r["why"]) if r["conf"] else "no digest")
     verdict = f"shape {'pass' if r['shape'] else 'FAIL'}, meaning {'pass' if r['meaning'] else 'FAIL'}"
-    failed = ("; failed: " + " | ".join(r["failed"])) if r["failed"] else ""
-    cost = (f"; {r['model_calls']} model calls, {r['tokens_event']} generated tokens, {r['forced']} forced answers"
-            if r.get("forced") is not None and r.get("model_calls") else "")
-    return f"{sent}; {verdict}{failed}{cost}; {r['seconds']} s"
+    failed = ("; failed: " + " | ".join(x.split(": ", 1)[-1] for x in r["failed"])) if r["failed"] else ""
+    cost = (f"; model calls {r['model_calls']}, generated tokens {r['tokens_event']}, forced answers {r['forced']}, "
+            f"{r['seconds']} s" if model and r.get("forced") is not None and r.get("model_calls") else
+            (f"; no model call, {r['seconds']} s" if model else ""))
+    return f"{sent}; {verdict}{failed}{cost}"
 
 
 def build() -> str:
@@ -127,9 +128,9 @@ def build() -> str:
             extra = [t for t in c.get("tags", []) if t not in TYPES]
             w(f"### {c['id']} ({kind}{', ' + ', '.join(extra) if extra else ''})")
             w("")
-            what = c.get("condition") or ""
+            what = f" Condition: {c['condition']}." if c.get("condition") else ""
             state = f" Tool server state: {c['tool_state']}." if c.get("tool_state") else ""
-            w(f"- **Input:** `eval/{c['input']}`. {what}{state}".rstrip())
+            w(f"- **Input:** `eval/{c['input']}`.{what}{state}")
             w(f"- **Acceptable output:** {c['criteria']}")
             expect = c.get("expect") or {}
             if expect:
@@ -140,7 +141,7 @@ def build() -> str:
                     w(f"- **{level.capitalize()} checks ({len(items)}):** " + "; ".join(items))
             w(f"- **27B result (seed 1):** {result_text(model.get(c['id']))}")
             if standin:
-                w(f"- **Stand-in result:** {result_text(standin.get(c['id']))}")
+                w(f"- **Stand-in result (rules, not a model):** {result_text(standin.get(c['id']), model=False)}")
             w("")
     return "\n".join(L)
 
